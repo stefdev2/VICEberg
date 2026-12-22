@@ -1,15 +1,17 @@
 #!/bin/bash
 set -euo pipefail
 
-rid=z2K8fticzSEZb5PF9YDFk2GHY3V3b
-delegate=z6MkkqggdCL9gzKmDcrEYVjT4NW5TbB8E6jmkrnW34sj9oih
-stable_base=bf8b867d61cf02a8379d2eae67941a0b53b10f5e
-unstable_base=0d45d77f6ebfb53b64775b1286a5e1f7c1e013d7
+# Source: the latest release of stefdev2/VICEberg on GitHub.
+# install.sh downloads that release's source, builds it, and installs ICEBERG.
+GITHUB_REPO="stefdev2/VICEberg"
+GITHUB_API="https://api.github.com/repos/$GITHUB_REPO/releases/latest"
+GITHUB_GIT="https://github.com/$GITHUB_REPO.git"
+
 box=ICEBERG
 box_image=docker.io/library/archlinux:latest
 box_mark=/etc/ICEBERG-installer-box
 box_packages=(base-devel git python rustup glslang ninja cmake unzip 7zip vulkan-headers vulkan-icd-loader
-  libxcb libx11 libxshmfence libxrandr wayland libpipewire libxcursor libxi libxss libxkbcommon-x11 fontconfig
+  libxcb libx11 libxshmence libxrandr wayland libpipewire libxcursor libxi libxss libxkbcommon-x11 fontconfig
   alsa-lib libpulse)
 export GIT_TERMINAL_PROMPT=0 GIT_NO_REPLACE_OBJECTS=1
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_COMMON_DIR GIT_NAMESPACE
@@ -87,19 +89,47 @@ box_tools() {
   sudo -n pacman -Syu --needed --noconfirm "${lacking[@]}" >&2 || stop "Could not install the build tools."
 }
 
-find_radicle() {
-  local folder folders
-  rad=$(command -v rad) || stop "Install Radicle to get ICEBERG updates."
-  IFS=: read -ra folders <<<"$PATH"
-  for folder in "${folders[@]}"; do
-    if [[ $folder == /* && -x $folder/rad && -x $folder/git-remote-rad ]]; then
-      rad=$folder/rad
-      break
-    fi
-  done
-  rad_shown=rad
-  [[ $rad -ef $1 ]] || rad_shown=$rad
-  [[ $rad_shown != "$HOME"/* ]] || rad_shown="~${rad_shown#"$HOME"}"
+# The tag of the latest GitHub release. GitHub releases are the source of truth,
+# so no signature verification is needed: the release itself is the artifact.
+fetch_release_tag() {
+  local tag
+  tag=$(curl -fsS --max-time 60 "$GITHUB_API" 2>/dev/null |
+    python3 -c 'import sys,json
+try:
+    print(json.load(sys.stdin).get("tag_name",""))
+except Exception:
+    sys.exit(1)
+') || stop "Could not read the latest release from GitHub ($GITHUB_API)."
+  [[ -n $tag ]] || stop "GitHub's latest release has no tag."
+  printf '%s\n' "$tag"
+}
+
+repository() {
+  [[ $(git -C "$1" rev-parse --is-inside-work-tree --show-prefix 2>/dev/null) == true ]]
+}
+
+# Fetch (or reuse) the release tag's source into $src.
+fetch_source() {
+  local tag="$1"
+  progress verify "${tag:0:12}"
+  if repository "$src" && git -C "$src" rev-parse --verify -q --verify "$tag^{commit}" >/dev/null 2>&1; then
+    git -C "$src" checkout -q -f --detach "$tag" 2>/dev/null && return
+  fi
+  rm -rf "$src"
+  git init -q "$src"
+  git -C "$src" remote add origin "$GITHUB_GIT" >/dev/null
+  git -C "$src" fetch -q --depth=1 --no-tags --no-recurse-submodules origin "refs/tags/$tag" ||
+    stop "Could not fetch release $tag from GitHub ($GITHUB_GIT)."
+  git -C "$src" checkout -q -f --detach FETCH_HEAD ||
+    stop "Cannot check out release $tag."
+}
+
+installed_commit() {
+  local current
+  current=$(readlink -f "$data/current") || return 1
+  current=${current##*/}
+  current=${current%%-*}
+  [[ $current =~ ^[a-f0-9]{12}$ ]] && git -C "$src" rev-parse --verify -q "$current^{commit}"
 }
 
 require_build_tools() {
@@ -114,7 +144,7 @@ require_build_tools() {
     done
     stop "Install a C compiler first."
   fi
-  if [[ -f $build/crates/ICEBERG-gpu/build.rs ]] && ! command -v glslangValidator >/dev/null; then
+  if [[ -f $src/crates/ICEBERG-gpu/build.rs ]] && ! command -v glslangValidator >/dev/null; then
     local id
     for id in $(. /etc/os-release && echo "${ID:-} ${ID_LIKE:-}"); do
       case $id in
@@ -130,192 +160,26 @@ require_build_tools() {
   fi
 }
 
-start_node() {
-  [[ $sources == false && $started == false ]] || return 1
-  started=true
-  setsid --wait timeout 30 "$rad" node start </dev/null >/dev/null 2>&1 9>&-
-}
-
-sync_release() {
-  progress sync
-  # A node that was offline works through the network's backlog first, and answers nothing until it is done.
-  # A stopped node refuses at once.
-  local seed=z6MkoD4tKh4U8QKLQi5c91QMrAPJNVKsXEmfXEWHnZN5YenP
-  local asked nid connection started=false limit=120 give_up=$((SECONDS + 180)) peers=()
-  if [[ $sources == true || ${1:-} == retry ]]; then limit=15 give_up=0; fi
-  until asked=$SECONDS; nid=$("$rad" node status --only nid 2>/dev/null); do
-    if ((SECONDS - asked < 5)); then
-      start_node || stop "Start Radicle with '$rad_shown node start'."
-      continue
-    fi
-    ((SECONDS < give_up)) || stop "Radicle is still catching up with its network. Try again in a few minutes." 20
-  done
-  if [[ ! -d $store ]]; then
-    [[ $sources == false ]] || return 0
-    until asked=$SECONDS; "$rad" seed --no-fetch --scope followed "rad:$rid" >&2; do
-      ((SECONDS - asked >= 5)) || stop "Could not add ICEBERG to Radicle." 20
-      ((SECONDS < give_up)) || stop "Radicle is still catching up with its network. Try again in a few minutes." 20
-    done
-  fi
-  if [[ ${1:-} == retry ]]; then
-    peers=(--max-replicas 3)
-  elif [[ $nid != "$seed" ]] &&
-    connection=$(timeout 4 "$rad" node connect --timeout 3s "$seed@hkm0b4ywrts.sn.mynetname.net:8776" 2>/dev/null) &&
-    [[ $connection == ✓* ]]; then
-    peers=(--seed "$seed")
-  fi
-  # Seeds are tried one at a time, each for the whole timeout, so a long one lets a dead seed use up the limit.
-  # Every run looks up the seeds again, so one found since the last run gets its turn.
-  until timeout -k 3 "$limit" "$rad" sync --fetch --replicas 1 "${peers[@]}" --timeout 10s --signed-refs-feature-level parent "rad:$rid" >&2 && [[ -d $store ]]; do
-    peers=()
-    ((SECONDS < give_up)) || stop "Could not sync ICEBERG. Check your connections with '$rad_shown node status'." 20
-    sleep 3
-  done
-}
-
-read_signed() {
-  signed=$("$rad" inspect --sigrefs "rad:$rid" | awk -v key="$delegate" '$1 == key && $3 == "parent" { print $2 }') &&
-    [[ $signed =~ ^[a-f0-9]{40}$ ]] || stop "Radicle could not verify the release signature." 20
-}
-
-revision() {
-  local commit base=$stable_base
-  if [[ $1 == unstable ]]; then base=$unstable_base; fi
-  commit=$(git -C "$store" cat-file blob "$signed:refs" | awk -v ref="refs/heads/$1" '$2 == ref { print $1 }') &&
-    [[ $commit =~ ^[a-f0-9]{40}$ ]] || return 20
-  git -C "$store" merge-base --is-ancestor "$base" "$commit" 2>/dev/null || return 20
-  echo "$commit"
-}
-
-check_revision() {
-  local attempt
-  previous=$(git -C "$src" rev-parse --verify -q "refs/ICEBERG/$branch" 2>/dev/null) || previous=
-  for attempt in first retry; do
-    if [[ $attempt == retry ]]; then
-      [[ $sources == false && $synced == true ]] || break
-      sync_release retry
-      read_signed
-    fi
-    release=$(revision "$branch") || continue
-    if [[ -z $previous ]] || git -C "$store" merge-base --is-ancestor "$previous" "$release" 2>/dev/null; then
-      return 0
-    fi
-    git -C "$src" merge-base --is-ancestor "$release" "$previous" 2>/dev/null ||
-      stop "This release does not follow your last verified update." 30
-  done
-  [[ -n $release ]] || stop "No recent release could be verified." 20
-  stop "Only an older version is available." 20
-}
-
-repository() {
-  [[ $(git -C "$1" rev-parse --is-inside-work-tree --show-prefix 2>/dev/null) == true ]]
-}
-
-prepare_source() {
-  local kept
-  if [[ -e $src || -L $src ]] && ! { repository "$src" && git -C "$src" fsck --full --no-dangling --no-progress >/dev/null 2>&1; }; then
-    kept=$src.$(date +%Y%m%d-%H%M%S)
-    mv -T "$src" "$kept" || stop "Cannot move $src out of the way." 30
-    printf 'The damaged checkout was moved to %s.\n' "$kept" >&2
-  fi
-  if [[ ! -e $src ]]; then
-    git init -q "$src" || stop "Cannot create $src" 30
-  fi
-}
-
-fetch_commit() {
-  git -C "$src" cat-file -e "$1^{commit}" 2>/dev/null && return 0
-  git -C "$src" -c fetch.fsckObjects=true fetch -q --no-tags --no-write-fetch-head --no-recurse-submodules \
-    "rad://$rid/$delegate" "$1" || stop "Could not read the signed source from Radicle." 20
-}
-
-fetch_source() {
-  local target=${restore:-$release}
-  progress verify "${target:0:12}"
-  fetch_commit "$release"
-  local head other channel=main
-  head=$(installed_commit) || return 0
-  if [[ $head == "$previous" ]] || git -C "$src" merge-base --is-ancestor "$head" "$release"; then
-    return
-  fi
-  if [[ $branch == main ]]; then channel=unstable; fi
-  if ! other=$(git -C "$src" rev-parse --verify -q "refs/ICEBERG/$channel"); then
-    other=$(revision "$channel") || stop "No recent release could be verified for $channel." 20
-    git -C "$store" merge-base --is-ancestor "$head" "$other" || stop "The installed build is not in the $channel history." 30
-    git -C "$src" update-ref "refs/ICEBERG/$channel" "$head" || stop "Cannot save the $channel revision." 30
-    other=$head
-  fi
-  if [[ $head != "$other" ]]; then
-    local restored
-    restored=$(git -C "$src" rev-parse --verify -q refs/ICEBERG/restored) || restored=
-    [[ $head == "$restored" && -n $other ]] && git -C "$src" merge-base --is-ancestor "$head" "$other" ||
-      stop "The release does not follow the installed build." 30
-  fi
-  git -C "$src" merge-base "$head" "$release" >/dev/null || stop "The channels have no shared history." 30
-}
-
-save_revision() {
-  local action="delete refs/ICEBERG/restored"
-  if [[ -n $restore ]]; then action="update refs/ICEBERG/restored $restore"; fi
-  git -C "$src" update-ref --stdin <<EOF || stop "Cannot save the $branch revision." 30
-update refs/ICEBERG/$branch $tip
-$action
-EOF
-}
-
-check_out() {
-  repository "$build" && git -C "$build" checkout -q -f --detach "$release" 2>/dev/null &&
-    git -C "$build" clean -qfdx
-}
-
-build_release() {
-  if ! check_out; then
-    rm -rf "$build"
-    git clone -q --shared --no-checkout "$src" "$build" && check_out || stop "Cannot check out the signed source." 30
-  fi
-  if [[ -n $restore ]]; then
-    git -C "$src" checkout -q --detach "$release" || stop "Cannot check out the signed source." 30
-  fi
-  require_build_tools
-  save_revision
-  progress build
-  [[ $clean == false ]] || clean_builds
-  step "Building ICEBERG"
-  (cd "$build" && CARGO_TARGET_DIR=$data/target cargo build --release --locked -p ICEBERG) || stop "Build failed." 40
-  "$data/target/release/ICEBERG" --version >/dev/null || stop "The new build does not start." 40
-  progress install
-  # Cheat Menu, Villain Wear and Kerosene build here only when switched on; the launcher builds
-  # the others when a player switches them on.
-  if [[ $("$data/target/release/ICEBERG" install --help 2>/dev/null) == *--source* ]]; then
-    "$data/target/release/ICEBERG" install --source "$build" || stop "Installation failed." 40
-  else
-    install_older
-  fi
-}
-
-# Cargo keeps every earlier build of ICEBERG's own crates in the target folder, and each update adds
-# another. With --clean-builds cargo removes them first; the crates ICEBERG uses from crates.io stay.
-# A failed clean leaves at most part of them, which the build makes again, so the update goes on.
 clean_builds() {
-  [[ -d $data/target && ! -L $data/target && ! -L $build ]] || return 0
-  local command=(cargo clean --release --workspace --locked --offline --manifest-path "$build/Cargo.toml" --target-dir "$data/target")
+  [[ -d $data/target && ! -L $data/target ]] || return 0
+  local command=(cargo clean --release --workspace --locked --offline --manifest-path "$src/Cargo.toml" --target-dir "$data/target")
   step "Removing earlier builds: ${command[*]}"
-  (cd "$build" && "${command[@]}") >&2 || printf 'Earlier builds were not removed.\n' >&2
+  (cd "$src" && "${command[@]}") >&2 || printf 'Earlier builds were not removed.\n' >&2
 }
 
 # Builds before on-demand mod builds take no --source: build their mods here, as they expect.
 install_older() {
   local id mods=()
   for id in villain-wear cheat-menu; do
-    grep -q "\"mods/$id\"" "$build/Cargo.toml" && mods+=(-p "$id")
+    grep -q "\"mods/$id\"" "$src/Cargo.toml" && mods+=(-p "$id")
   done
   if ((${#mods[@]})); then
     step "Building built-in mods"
-    (cd "$build" && CARGO_TARGET_DIR=$data/target cargo build --release --locked "${mods[@]}") || stop "Build failed." 40
+    (cd "$src" && CARGO_TARGET_DIR=$data/target cargo build --release --locked "${mods[@]}") || stop "Build failed." 40
   fi
   local kerosene=()
-  if [[ -f $build/mods/kerosene/Cargo.toml ]] && build_kerosene; then
-    kerosene=(--kerosene "$build/mods/kerosene")
+  if [[ -f $src/mods/kerosene/Cargo.toml ]] && build_kerosene; then
+    kerosene=(--kerosene "$src/mods/kerosene")
   fi
   "$data/target/release/ICEBERG" install ${kerosene[@]+"${kerosene[@]}"} || stop "Installation failed." 40
 }
@@ -327,29 +191,82 @@ build_kerosene() {
     return 1
   fi
   step "Building Kerosene"
-  (cd "$build" && CARGO_TARGET_DIR=$data/target cargo build --release --locked -p kerosene) && return
+  (cd "$src" && CARGO_TARGET_DIR=$data/target cargo build --release --locked -p kerosene) && return
   printf 'Kerosene did not build, so it is not installed.\n' >&2
   return 1
 }
 
-installed_commit() {
-  local current
-  current=$(readlink -f "$data/current") || return 1
-  current=${current##*/}
-  current=${current%%-*}
-  [[ $current =~ ^[a-f0-9]{12}$ ]] && git -C "$src" rev-parse --verify -q "$current^{commit}"
+build_release() {
+  local tag="$1"
+  require_build_tools
+  progress build
+  [[ $clean == false ]] || clean_builds
+  step "Building ICEBERG"
+  (cd "$src" && CARGO_TARGET_DIR=$data/target cargo build --release --locked -p ICEBERG) || stop "Build failed." 40
+  "$data/target/release/ICEBERG" --version >/dev/null || stop "The new build does not start." 40
+  progress install
+  # Cheat Menu, Villain Wear and Kerosene build here only when switched on; the launcher builds
+  # the others when a player switches them on.
+  if [[ $("$data/target/release/ICEBERG" install --help 2>/dev/null) == *--source* ]]; then
+    "$data/target/release/ICEBERG" install --source "$src" || stop "Installation failed." 40
+  else
+    install_older
+  fi
+  printf '%s\n' "$tag" > "$data/.release"
 }
 
-record_channel() {
-  local folder
-  folder=$(readlink -f "$data/current") || return 0
-  printf '%s %s\n' "$branch" "$release" >"$folder/.channel" && mv -f "$folder/.channel" "$folder/channel" || :
+quoted() {
+  local path="$1"
+  python3 - "$path" <<'PY' || stop "$path: an application shortcut cannot name this path"
+import sys
+p = sys.argv[1]
+if any(ord(c) < 32 for c in p):
+    sys.exit(1)
+print('"' + p.replace('%', '%%').replace('\\', '\\\\').replace('"', '\\"').replace('$', '\\$').replace('`', '\\`') + '"', end='')
+PY
+}
+
+desktop_home() {
+  python3 - <<'PY'
+import os
+print(os.environ.get("XDG_DATA_HOME") or os.path.join(os.path.expanduser("~"), ".local/share"))
+PY
+}
+
+current() {
+  printf '%s' "$data/current"
+}
+
+shortcut() {
+  local exe="$1" home entry title_entry launch_cmd
+  home=$(desktop_home)
+  entry="$home/applications/ICEBERG.desktop"
+  title_entry="$home/applications/ICEBERG-title.desktop"
+  mkdir -p "$(dirname "$entry")"
+  launch_cmd=$(quoted "$exe")
+  # Let desktops resolve the running title without adding a second menu item.
+  printf '[Desktop Entry]\nType=Application\nName=ICEBERG Title\nExec=%s run\nIcon=ICEBERG-title\nNoDisplay=true\nStartupWMClass=ICEBERG-title\nTerminal=false\n' \
+    "$launch_cmd" > "$title_entry"
+  printf '[Desktop Entry]\nType=Application\nName=ICEBERG Launcher\nComment=Set up and run the title\nExec=%s gui\nIcon=ICEBERG\nCategories=Game;\nStartupWMClass=ICEBERG\nTerminal=false\n' \
+    "$launch_cmd" > "$entry"
+}
+
+has_shortcut() {
+  [[ -f "$(desktop_home)/applications/ICEBERG.desktop" ]]
+}
+
+add_shortcut() {
+  shortcut "$(current)/ICEBERG"
+}
+
+remove_shortcut() {
+  local home
+  home=$(desktop_home)
+  rm -f -- "$home/applications/ICEBERG.desktop" "$home/applications/ICEBERG-title.desktop"
 }
 
 installed() {
-  local current
-  current=$(readlink -f "$data/current") || return 1
-  [[ -x $ICEBERG && ${current##*/} == "${release:0:12}-"* ]]
+  [[ -x "$(current)/ICEBERG" ]]
 }
 
 main() {
@@ -358,41 +275,25 @@ main() {
   local data=${XDG_DATA_HOME:-}
   [[ $data == /* ]] || data=$HOME/.local/share
   data=$data/ICEBERG
-  local src=$data/src build=$data/build ICEBERG=$data/current/ICEBERG mode=install report= tool release
-  local branch=main option tip restore= history=false sources=false refresh=false synced=false store signed previous
-  local rad rad_shown typed clean=false
+  local src=$data/src mode=install report= clean=false release=
   local args=("$@")
   case ${1:-} in
     install | --check | --update) mode=$1; shift ;;
   esac
   for option; do
     case $option in
-      --unstable) branch=unstable ;;
       --progress) report=--progress ;;
       --clean-builds) [[ $mode != --check ]] || stop "Cleaning builds requires an update."; clean=true ;;
-      --refresh) [[ $mode == --check ]] || stop "Refresh requires an update check."; refresh=true ;;
-      --sources) [[ $mode == --check ]] || stop "Sources require an update check."; sources=true ;;
-      --history) [[ $mode == --check ]] || stop "History requires an update check."; history=true ;;
-      --restore=*)
-        restore=${option#*=}
-        [[ $mode == --update && $restore =~ ^[a-f0-9]{40}$ ]] || stop "Invalid build ID." 30
-        ;;
       *) stop "Unknown update option: $option" ;;
     esac
   done
-  typed=$(command -v rad) || typed=
-  PATH=${RAD_HOME:-$HOME/.radicle}/bin:${CARGO_HOME:-$HOME/.cargo}/bin:$PATH
+  PATH=${CARGO_HOME:-$HOME/.cargo}/bin:$PATH
   if [[ $mode != --check ]] && own_box; then
     box_tools
   fi
-  for tool in git timeout flock awk; do
+  for tool in git timeout flock awk curl python3; do
     command -v "$tool" >/dev/null || stop "Install $tool first."
   done
-  find_radicle "$typed"
-  store=$("$rad" self --home 2>/dev/null)/storage/$rid || stop "Set up Radicle with '$rad_shown auth'."
-  if [[ $mode != --check ]] && box_needed; then
-    enter_box "${args[@]}"
-  fi
   if [[ $mode != --check ]]; then
     mkdir -p "$data"
     exec 9>>"$data/update.lock"
@@ -401,51 +302,16 @@ main() {
       mv -T "$src/target" "$data/target" 2>/dev/null || :
     fi
   fi
-  [[ $mode != install ]] || step "Looking for the latest signed release"
-  if [[ $refresh == true || $mode == --update && -z $restore || $mode == install && ! -d $store ]]; then
-    sync_release
-    synced=true
-  fi
-  [[ -d $store ]] || stop "Check for updates to download ICEBERG with Radicle." 20
-  read_signed
-  if [[ $sources == true ]]; then
-    printf '%s\0' "$store"
-    for branch in main unstable; do
-      (check_revision && printf '%s\0' "$release") || :
-    done
-    return
-  fi
-  check_revision
-  if [[ $mode == --check ]]; then
-    echo "$release"
-    if [[ $history == true ]]; then
-      git -C "$store" log --first-parent --skip=1 --no-show-signature --format='%H%x09%cs%x09%s' "$release" -- ||
-        stop "Cannot read the $branch history." 30
-      git -C "$store" show --no-patch --no-show-signature --format='%x00%B' "$release" -- ||
-        stop "Cannot read the $branch release notes." 30
-    fi
-    return
-  fi
-  prepare_source
-  fetch_source
-  tip=$release
-  if [[ -n $restore ]]; then
-    git -C "$src" rev-list --first-parent --skip=1 "$tip" -- | grep -Fx "$restore" >/dev/null ||
-      stop "That build is not in the $branch history." 30
-    release=$restore
-  fi
-  if installed; then
-    save_revision
-  else
-    build_release
-    progress confirm
-    installed || stop "The installed version does not match the signed release." 40
-  fi
-  record_channel
+  [[ $mode != install ]] || step "Looking for the latest release"
+  release=$(fetch_release_tag)
+  fetch_source "$release"
+  build_release "$release"
+  progress confirm
+  installed || stop "The installed version does not match the fetched release." 40
   [[ $mode == install ]] || return 0
   exec 9>&-
   if [[ -n ${WAYLAND_DISPLAY:-}${DISPLAY:-} ]]; then
-    setsid -f "$ICEBERG" gui </dev/null >/dev/null 2>&1
+    setsid -f "$(current)/ICEBERG" gui </dev/null >/dev/null 2>&1
     step "ICEBERG is open, and it is in your application menu from now on"
   else
     step "ICEBERG is in your application menu"
