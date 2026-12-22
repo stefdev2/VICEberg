@@ -1,5 +1,5 @@
 //! Tier 2: the library cargo built for this run (`libkerosene.so`), as the title's host
-//! sees it. The load test opens it in this test's own process, with a stand-in for PengVIn's
+//! sees it. The load test opens it in this test's own process, with a stand-in for ICEBERG's
 //! ABI v1 mod host. Every host function the stand-in does not provide aborts the process, so
 //! the test also shows which host functions loading touches.
 //!
@@ -9,7 +9,7 @@
 //! The library is built with optimisation in every profile (the workspace's Cargo.toml):
 //! only optimised code keeps a thread-local's address across a fiber's move to another
 //! thread, which the load test checks by ticking across two OS threads.
-use pengvin_mod::{
+use ICEBERG_mod::{
     ABI_VERSION, EntryFn, HostApi, ModCallbacks, Utf8,
     hooks::{MemoryApi, NativesApi},
     input::{InputApi, Pad, PadVendor},
@@ -76,7 +76,7 @@ unsafe extern "C" {
 
 static LOG: Mutex<Vec<String>> = Mutex::new(Vec::new());
 static TOASTS: Mutex<Vec<String>> = Mutex::new(Vec::new());
-/// Faults PengVIn's router (here: the stand-in below) was handed.
+/// Faults ICEBERG's router (here: the stand-in below) was handed.
 static ROUTED: AtomicUsize = AtomicUsize::new(0);
 static OVERLAY_RECTS: AtomicUsize = AtomicUsize::new(0);
 static OVERLAY_TEXTS: AtomicUsize = AtomicUsize::new(0);
@@ -455,7 +455,7 @@ fn mock_overlay(width: f32, height: f32) -> Overlay {
     }
 }
 
-/// PengVIn's fault router: it owns the fault and lets the access through.
+/// ICEBERG's fault router: it owns the fault and lets the access through.
 extern "C" fn router(_: c_int, info: *const u8, _: *mut c_void) {
     ROUTED.fetch_add(1, SeqCst);
     // SAFETY: the kernel's siginfo_t; si_addr is at offset 16 on x86-64.
@@ -538,9 +538,9 @@ fn the_library_exports_only_the_mod_entry_and_carries_the_launchers_metadata() {
         .filter(|s| s.is_definition() && s.is_global())
         .map(|s| s.name().unwrap())
         .collect();
-    assert_eq!(exported, ["pengvin_mod_entry"]);
+    assert_eq!(exported, ["ICEBERG_mod_entry"]);
     // The launcher's limits: a section of up to 4 KiB, JSON with short printable fields.
-    let section = elf.section_by_name(".pengvin.mod").expect("no .pengvin.mod section");
+    let section = elf.section_by_name(".ICEBERG.mod").expect("no .ICEBERG.mod section");
     let raw = section.data().unwrap();
     assert!(raw.len() <= 4096, "{} bytes", raw.len());
     let meta: serde_json::Value = serde_json::from_slice(raw.strip_suffix(b"\0").unwrap_or(raw)).unwrap();
@@ -558,7 +558,7 @@ fn the_port_loads_once_guards_its_own_faults_and_runs_scripts_across_threads() {
     unsafe { alarm(60) };
     let library = library();
     let temp = TempDir(std::env::temp_dir().join(format!("kerosene-smoke-{}", std::process::id())));
-    let data = temp.0.join(".pengvin/data/Kerosene");
+    let data = temp.0.join(".ICEBERG/data/Kerosene");
     std::fs::create_dir_all(&data).unwrap();
     let data_str: &'static str = Box::leak(data.to_str().unwrap().to_owned().into_boxed_str());
 
@@ -568,7 +568,7 @@ fn the_port_loads_once_guards_its_own_faults_and_runs_scripts_across_threads() {
         flags: SA_SIGINFO | SA_NODEFER,
         restorer: 0,
     };
-    // SAFETY: the stand-in router, installed before the library as PengVIn does.
+    // SAFETY: the stand-in router, installed before the library as ICEBERG does.
     assert_eq!(unsafe { sigaction(SIGSEGV, &router_action, std::ptr::null_mut()) }, 0);
 
     let path = CString::new(library.to_str().unwrap()).unwrap();
@@ -577,9 +577,9 @@ fn the_port_loads_once_guards_its_own_faults_and_runs_scripts_across_threads() {
     // SAFETY: dlerror's string is valid until the next dl call.
     assert!(!handle.is_null(), "dlopen: {:?}", unsafe { CStr::from_ptr(dlerror()) });
     // SAFETY: the exported ABI v1 entry point.
-    let symbol = unsafe { dlsym(handle, c"pengvin_mod_entry".as_ptr()) };
-    assert!(!symbol.is_null(), "pengvin_mod_entry is not exported");
-    // SAFETY: pengvin_mod_entry has PengVIn's ABI v1 EntryFn signature.
+    let symbol = unsafe { dlsym(handle, c"ICEBERG_mod_entry".as_ptr()) };
+    assert!(!symbol.is_null(), "ICEBERG_mod_entry is not exported");
+    // SAFETY: ICEBERG_mod_entry has ICEBERG's ABI v1 EntryFn signature.
     let entry: EntryFn = unsafe { std::mem::transmute(symbol) };
 
     // The title image: every page faults, and Kerosene reads its PE header while loading.
@@ -588,7 +588,7 @@ fn the_port_loads_once_guards_its_own_faults_and_runs_scripts_across_threads() {
     // Another build of the title: refused, and nothing of the process changed.
     let other = mock_host_api(BUILD + 1, image, (16 * PAGE) as u32, data_str);
     let mut callbacks = ModCallbacks::default();
-    // SAFETY: a full HostApi and zeroed ModCallbacks, as PengVIn passes them.
+    // SAFETY: a full HostApi and zeroed ModCallbacks, as ICEBERG passes them.
     let accepted = unsafe { entry(&*other, &mut callbacks) };
     assert!(!accepted, "a host for another build was accepted");
     assert_eq!(
@@ -607,13 +607,13 @@ fn the_port_loads_once_guards_its_own_faults_and_runs_scripts_across_threads() {
     );
 
     // The title's build: loaded, and the guarded read of the unreadable image stayed inside
-    // the library instead of reaching PengVIn's router.
+    // the library instead of reaching ICEBERG's router.
     let host = mock_host_api(BUILD, image, (16 * PAGE) as u32, data_str);
     let mut callbacks = ModCallbacks::default();
     // SAFETY: as above.
     let accepted = unsafe { entry(&*host, &mut callbacks) };
     assert!(accepted, "refused: {}", log_lines());
-    assert_eq!(ROUTED.load(SeqCst), 0, "a guarded fault reached PengVIn's router: {}", log_lines());
+    assert_eq!(ROUTED.load(SeqCst), 0, "a guarded fault reached ICEBERG's router: {}", log_lines());
     assert_eq!(object_of(handler_now()), object_of(symbol as usize), "the fault guard is not in front");
     let tick = callbacks.tick.expect("tick callback missing");
     let overlay = callbacks.overlay.expect("overlay callback missing");
@@ -623,14 +623,14 @@ fn the_port_loads_once_guards_its_own_faults_and_runs_scripts_across_threads() {
     let shutdown = callbacks.shutdown.expect("shutdown callback missing");
     let user = callbacks.user;
 
-    // A fault outside any guarded block goes to PengVIn's router, which lets it through.
+    // A fault outside any guarded block goes to ICEBERG's router, which lets it through.
     let page = map(PROT_NONE);
     // SAFETY: the router makes the page readable.
     let value = unsafe { std::ptr::read_volatile(page as *const u64) };
     assert_eq!((value, ROUTED.load(SeqCst)), (0, 1), "an unguarded fault was not passed on");
 
     // Pre-player tick: Kerosene's fibers start and yield while waiting for a player.
-    // SAFETY: callbacks come from `pengvin_mod_entry` and `host` stays pinned for this test.
+    // SAFETY: callbacks come from `ICEBERG_mod_entry` and `host` stays pinned for this test.
     unsafe {
         tick(user, 1, 1.0 / 60.0, false);
     }

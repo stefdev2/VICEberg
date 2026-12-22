@@ -35,7 +35,7 @@ double g_nextLock = 0;
 struct Fields { int high = 0, low = 0; uint8_t blocked = 0; };
 int gradeOf(int points) { return points < 21 ? 0 : points < 61 ? 1 : points < 86 ? 2 : 3; }
 
-#if defined(PENGVIN_NATIVE)
+#if defined(ICEBERG_NATIVE)
 bool peek(uintptr_t a, void* out, size_t n) {
     PV_TRY {
         memcpy(out, reinterpret_cast<const void*>(a), n);

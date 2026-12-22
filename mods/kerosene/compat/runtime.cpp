@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // vhshim, C++ half: the PV_TRY fault guard, scriptWait, task tokens, and the trampolines
-// that keep C++ exceptions out of PengVIn's (Rust) frames.
+// that keep C++ exceptions out of ICEBERG's (Rust) frames.
 //
 // PV_TRY (windows.h) arms a PvGuard: a sigsetjmp point the guarded block jumps back to when
-// it faults. The old runtime's host offered it every fault first. PengVIn's merged host has
+// it faults. The old runtime's host offered it every fault first. ICEBERG's merged host has
 // one signal router and no such hook, so the shim puts a SIGSEGV/SIGBUS handler in front of
-// it and takes a fault only when all of these hold; everything else goes to PengVIn as if
+// it and takes a fault only when all of these hold; everything else goes to ICEBERG as if
 // the shim were not there:
 //   - this thread has an armed guard;
 //   - the fault comes from the CPU (si_code > 0), at an instruction in the plugin itself, in
 //     libc, libstdc++, libm, libgcc_s, or in the title image (code the guarded block called);
-//   - it is not a write fault PengVIn's write watch may own (SIGSEGV/SEGV_ACCERR or
+//   - it is not a write fault ICEBERG's write watch may own (SIGSEGV/SEGV_ACCERR or
 //     SIGBUS/BUS_ADRERR with the write bit set).
-// Natives and Win64 calls through PengVIn set the guard aside (host::unguarded): PengVIn
+// Natives and Win64 calls through ICEBERG set the guard aside (host::unguarded): ICEBERG
 // recovers its own calls.
 #include <windows.h>
 #include <main.h>
@@ -129,7 +129,7 @@ int collect(struct dl_phdr_info *info, size_t, void *self) {
 }
 
 // Once, before the plugin loads: its attach already runs guarded code. The library stays
-// mapped from here on (PengVIn closes a mod that refuses to load), so the handler never
+// mapped from here on (ICEBERG closes a mod that refuses to load), so the handler never
 // points into unmapped code.
 void installGuard() {
     if (g_installed)
@@ -152,7 +152,7 @@ void installGuard() {
         g_previous[i] = prev;
         struct sigaction act {};
         act.sa_sigaction = onFault;
-        // As PengVIn's router: on the alternate stack, and a fault inside a handler comes back.
+        // As ICEBERG's router: on the alternate stack, and a fault inside a handler comes back.
         act.sa_flags = SA_SIGINFO | SA_ONSTACK | SA_NODEFER | (prev.sa_flags & SA_RESTART);
         act.sa_mask = prev.sa_mask;
         if (sigaction(signals[i], &act, nullptr))
@@ -161,7 +161,7 @@ void installGuard() {
     g_installed = true;
 }
 
-// The plugin refused to load: PengVIn's router is first again, unless a handler came after ours.
+// The plugin refused to load: ICEBERG's router is first again, unless a handler came after ours.
 void removeGuard() {
     if (!g_installed)
         return;
@@ -259,7 +259,7 @@ void scriptWait(DWORD ms) {
     g_scope = guard;
 }
 
-// An async task and the entity commands after it must use the script program PengVIn runs
+// An async task and the entity commands after it must use the script program ICEBERG runs
 // natives on. A program can change while the fiber waits: retry on a new frame. A program
 // pointer is used only in the frame that gave it.
 uint32_t pv_task_token(uint64_t type, uint32_t (*probe)(uint64_t, uint64_t)) {

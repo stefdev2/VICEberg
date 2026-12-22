@@ -8,8 +8,8 @@ tell. Scheduled runs on main always test everything, so a dependency this misses
 
 Usage: ci-plan.py CHANGED_FILES_LIST
 Prints `key=value` lines for $GITHUB_OUTPUT:
-  shader     true when the translator job runs (pengvin-shader)
-  gpu        true when the lavapipe job runs (pengvin-gpu, pengvin-vk)
+  shader     true when the translator job runs (ICEBERG-shader)
+  gpu        true when the lavapipe job runs (ICEBERG-gpu, ICEBERG-vk)
   workspace  cargo arguments selecting the workspace job's packages; empty skips the job
 """
 
@@ -22,13 +22,13 @@ IGNORED_PREFIXES = ("docs/",)
 IGNORED_SUFFIXES = (".md",)
 
 # Packages with jobs of their own.
-OWN_JOBS = ("pengvin-shader", "pengvin-gpu", "pengvin-vk")
+OWN_JOBS = ("ICEBERG-shader", "ICEBERG-gpu", "ICEBERG-vk")
 
 # Files a package compiles in from outside its own folder and its dependencies' folders
 # (include_bytes!, include_str!, #[path]). Files outside every package already test everything.
 READS = {
-    "pengvin-win32": ("crates/pengvin-gui/assets/",),
-    "pengvin": ("mods/spotify-radio/mod.toml", "crates/pengvin-nvml/src/lib.rs"),
+    "ICEBERG-win32": ("crates/ICEBERG-gui/assets/",),
+    "ICEBERG": ("mods/spotify-radio/mod.toml", "crates/ICEBERG-nvml/src/lib.rs"),
 }
 
 
@@ -99,8 +99,8 @@ def main():
         print("Testing everything: a changed file is outside every package.", file=sys.stderr)
         return
 
-    print(f"shader={str('pengvin-shader' in tested).lower()}")
-    print(f"gpu={str(bool(tested & {'pengvin-gpu', 'pengvin-vk'})).lower()}")
+    print(f"shader={str('ICEBERG-shader' in tested).lower()}")
+    print(f"gpu={str(bool(tested & {'ICEBERG-gpu', 'ICEBERG-vk'})).lower()}")
     rest = sorted(tested - set(OWN_JOBS))
     print("workspace=" + " ".join(f"-p {name}" for name in rest))
     print(f"Testing: {', '.join(sorted(tested)) or 'nothing'}", file=sys.stderr)

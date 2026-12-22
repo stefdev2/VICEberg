@@ -133,7 +133,7 @@ pub fn opener_key_down(down: &[u8]) -> bool {
         .is_some_and(|c| c.key.is_some_and(|vk| vk <= 255 && down.contains(&(vk as u8))))
 }
 
-pub fn configure(host: pengvin_mod::Host, cfg_text: &str, canvas: bool) {
+pub fn configure(host: ICEBERG_mod::Host, cfg_text: &str, canvas: bool) {
     let (cfg, warnings) = Config::parse(cfg_text);
     for w in warnings {
         crate::log(&format!("anim_wheel: {w}"));

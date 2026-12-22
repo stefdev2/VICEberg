@@ -1,4 +1,4 @@
-//! PengVIn ABI v1.1 fault guard: delegates hardware fault catching (SIGSEGV, SIGBUS, SIGILL,
+//! ICEBERG ABI v1.1 fault guard: delegates hardware fault catching (SIGSEGV, SIGBUS, SIGILL,
 //! SIGFPE) and panic catching to `host.memory_ext().run_guarded(...)`.
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -8,7 +8,7 @@ pub struct Fault {
     pub data: usize,
 }
 
-pub const PANIC: u32 = pengvin_mod::hooks::GUARD_PANIC;
+pub const PANIC: u32 = ICEBERG_mod::hooks::GUARD_PANIC;
 
 pub fn install() -> bool {
     crate::host().is_some()

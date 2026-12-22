@@ -1,6 +1,6 @@
 //! Sign (title): stick right -> yaw delta negative, stick up -> pitch delta positive; mouse raw counts are +x right, +y down (`yaw += -dx * k`, `pitch += -dy * k`).
 
-use pengvin_probe::Mutex;
+use ICEBERG_probe::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 // Title RVAs (Series 1.0.2.1): S's update 0x14420a0e0 calls aggregator 0x140e4e3d0(S+0xa70, ...) at +0x420a142;

@@ -8,7 +8,7 @@ mod station_label;
 mod title;
 mod wheel;
 use backend::*;
-use pengvin_mod::{
+use ICEBERG_mod::{
     Host, Install,
     session::{AudioV25, HostExt, InputExt, Listeners, NativesExt, Session, Streams},
 };
@@ -22,7 +22,7 @@ use std::{
 // The launcher reads this ELF section without loading the mod.
 const MOD_INFO: &[u8] = br#"{"name":"Spotify Radio","author":"Dot","version":"0.1.0","description":"Keep Spotify running in the background. Spotify Radio temporarily redirects its PipeWire audio into a private capture stream and plays it through the title's radio. With Spotify selected and the radio wheel open: J or X (Square) for the previous track; L or B (Circle) for the next track."}"#;
 #[used]
-#[unsafe(link_section = ".pengvin.mod")]
+#[unsafe(link_section = ".ICEBERG.mod")]
 static MOD_METADATA: [u8; MOD_INFO.len()] = {
     let mut bytes = [0; MOD_INFO.len()];
     let mut i = 0;
@@ -125,7 +125,7 @@ impl Drop for Monitor {
 // Validate prefix sizes using raw pointers before forming references to extensions.
 const SESSION_NEEDED: usize = offset_of!(Session, audio_v25) + size_of::<AudioV25>();
 const LISTENERS_NEEDED: usize =
-    offset_of!(Listeners, overlay) + size_of::<Option<extern "C" fn(&pengvin_mod::hud::Overlay)>>();
+    offset_of!(Listeners, overlay) + size_of::<Option<extern "C" fn(&ICEBERG_mod::hud::Overlay)>>();
 unsafe fn tables(session: *const Session, listeners: *mut Listeners) -> bool {
     if session.is_null() || listeners.is_null() {
         return false;
@@ -203,11 +203,11 @@ unsafe fn initialize(
     }
     true
 }
-/// PengVIn ABI 2.5 entry. Initialization stages changes and publishes callbacks only.
+/// ICEBERG ABI 2.5 entry. Initialization stages changes and publishes callbacks only.
 /// # Safety
 /// Arguments must point to the loader's live tables and NUL-terminated paths.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn pengvin_mod_v2(
+pub unsafe extern "C" fn ICEBERG_mod_v2(
     session: *const Session,
     ini: *const c_char,
     install: *mut Install,
@@ -312,7 +312,7 @@ fn run_tick(player: bool) {
         .unwrap_or_else(State::new);
     if c.runtime == 0 && state.flags & VALID != 0 {
         let Some(audio) = audio::Audio::open(s) else {
-            c.disable(s, "Spotify Radio: PengVIn audio stream unavailable");
+            c.disable(s, "Spotify Radio: ICEBERG audio stream unavailable");
             return;
         };
         let output = audio.output();

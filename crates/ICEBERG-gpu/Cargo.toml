@@ -1,0 +1,45 @@
+[package]
+name = "ICEBERG-gpu"
+description = "D3D12.X on the card itself: console command streams and programs translated for RDNA2/3/4, title memory as the card's."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+rusqlite = { version = "0.43", features = ["bundled"] }
+zstd = { version = "0.13", default-features = false }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+ICEBERG-probe.workspace = true
+libdeflater.workspace = true
+blake3.workspace = true
+iced-x86.workspace = true
+sha2.workspace = true
+libc.workspace = true
+tracing.workspace = true
+ICEBERG-core.workspace = true
+ICEBERG-vk.workspace = true
+serde.workspace = true
+smallvec.workspace = true
+ICEBERG-formats.workspace = true
+ICEBERG-linux.workspace = true
+ICEBERG-loader.workspace = true
+ICEBERG-shader.workspace = true
+ICEBERG-win32.workspace = true
+zlib-rs.workspace = true
+resvg.workspace = true
+tempfile.workspace = true
+
+[dev-dependencies]
+libc.workspace = true
+ICEBERG-pe.workspace = true
+
+[features]
+# Debugging switches (frame capture, the host debug layer, per-draw data).
+diagnostics = ["ICEBERG-linux/diagnostics", "ICEBERG-vk/diagnostics"]
+# `translation_dump --tally`: the translation counts its SPIR-V by GFX op and helper (`ICEBERG_shader::spirv::op_tally`).
+op-tally = ["ICEBERG-shader/op-tally"]
+
+[lints]
+workspace = true

@@ -3,6 +3,309 @@
 version = 4
 
 [[package]]
+name = "ICEBERG"
+version = "0.3.0"
+dependencies = [
+ "ICEBERG-core",
+ "ICEBERG-experiments",
+ "ICEBERG-game",
+ "ICEBERG-gpu",
+ "ICEBERG-gui",
+ "ICEBERG-hle",
+ "ICEBERG-linux",
+ "ICEBERG-loader",
+ "ICEBERG-pe",
+ "ICEBERG-probe",
+ "ICEBERG-profile",
+ "ICEBERG-shader",
+ "ICEBERG-win32",
+ "anyhow",
+ "base64 0.22.1",
+ "blake3",
+ "clap",
+ "image",
+ "libc",
+ "libdeflater",
+ "object",
+ "pulldown-cmark",
+ "rico",
+ "rustix 1.1.6",
+ "serde",
+ "serde_json",
+ "sha1",
+ "sha2 0.10.9",
+ "tempfile",
+ "toml",
+ "toml_edit",
+ "tracing",
+ "walkdir",
+]
+
+[[package]]
+name = "ICEBERG-core"
+version = "0.3.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+ "toml",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "ICEBERG-experiments"
+version = "0.3.0"
+dependencies = [
+ "ICEBERG-core",
+ "anyhow",
+ "ash",
+ "base64 0.22.1",
+ "blake3",
+ "clap",
+ "iroh",
+ "libc",
+ "linux-raw-sys 0.12.1",
+ "png",
+ "rusqlite",
+ "rustix 1.1.6",
+ "serde",
+ "serde_json",
+ "sha1",
+ "tempfile",
+ "tokio",
+ "toml",
+ "wayland-client",
+ "wayland-protocols",
+ "zstd",
+]
+
+[[package]]
+name = "ICEBERG-formats"
+version = "0.3.0"
+dependencies = [
+ "fast-bcpack",
+]
+
+[[package]]
+name = "ICEBERG-game"
+version = "0.3.0"
+dependencies = [
+ "ICEBERG-core",
+ "ICEBERG-pe",
+ "blake3",
+ "rico",
+]
+
+[[package]]
+name = "ICEBERG-gpu"
+version = "0.3.0"
+dependencies = [
+ "ICEBERG-core",
+ "ICEBERG-formats",
+ "ICEBERG-linux",
+ "ICEBERG-loader",
+ "ICEBERG-pe",
+ "ICEBERG-probe",
+ "ICEBERG-shader",
+ "ICEBERG-vk",
+ "ICEBERG-win32",
+ "blake3",
+ "iced-x86",
+ "image",
+ "libc",
+ "libdeflater",
+ "resvg",
+ "rusqlite",
+ "serde",
+ "sha2 0.10.9",
+ "smallvec",
+ "tempfile",
+ "tracing",
+ "zlib-rs",
+ "zstd",
+]
+
+[[package]]
+name = "ICEBERG-gui"
+version = "0.3.0"
+dependencies = [
+ "ICEBERG-linux",
+ "fontique",
+ "i-slint-core",
+ "png",
+ "rfd",
+ "slint",
+ "slint-build",
+]
+
+[[package]]
+name = "ICEBERG-hle"
+version = "0.3.0"
+dependencies = [
+ "ICEBERG-core",
+ "ICEBERG-formats",
+ "ICEBERG-gpu",
+ "ICEBERG-linux",
+ "ICEBERG-loader",
+ "ICEBERG-pe",
+ "ICEBERG-probe",
+ "ICEBERG-win32",
+ "blake3",
+ "libc",
+ "libdeflater",
+ "opus-pure",
+ "rico",
+ "serde",
+ "tempfile",
+ "tracing",
+ "zlib-rs",
+]
+
+[[package]]
+name = "ICEBERG-kernel"
+version = "0.3.0"
+dependencies = [
+ "libc",
+]
+
+[[package]]
+name = "ICEBERG-linux"
+version = "0.3.0"
+dependencies = [
+ "ICEBERG-probe",
+ "gimli",
+ "libc",
+ "tempfile",
+ "tracing",
+]
+
+[[package]]
+name = "ICEBERG-loader"
+version = "0.3.0"
+dependencies = [
+ "ICEBERG-core",
+ "ICEBERG-linux",
+ "ICEBERG-mod",
+ "ICEBERG-pe",
+ "ICEBERG-probe",
+ "ICEBERG-win32",
+ "anyhow",
+ "blake3",
+ "libc",
+ "libloading",
+ "memchr",
+ "object",
+ "rico",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+ "toml",
+ "tracing",
+]
+
+[[package]]
+name = "ICEBERG-mod"
+version = "0.3.0"
+
+[[package]]
+name = "ICEBERG-mod-sdk"
+version = "0.3.0"
+dependencies = [
+ "ICEBERG-mod",
+ "anyhow",
+ "clap",
+ "libloading",
+ "object",
+ "tempfile",
+]
+
+[[package]]
+name = "ICEBERG-nvml"
+version = "0.3.0"
+
+[[package]]
+name = "ICEBERG-pe"
+version = "0.3.0"
+dependencies = [
+ "object",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ICEBERG-probe"
+version = "0.3.0"
+
+[[package]]
+name = "ICEBERG-profile"
+version = "0.3.0"
+dependencies = [
+ "ICEBERG-linux",
+ "ICEBERG-loader",
+ "ICEBERG-probe",
+ "gimli",
+ "iced-x86",
+ "libc",
+ "libdeflater",
+ "object",
+ "rustc-demangle",
+ "serde_json",
+]
+
+[[package]]
+name = "ICEBERG-shader"
+version = "0.3.0"
+dependencies = [
+ "ICEBERG-core",
+ "proc-macro2",
+ "sha2 0.10.9",
+ "smallvec",
+ "thiserror 2.0.21",
+ "zlib-rs",
+]
+
+[[package]]
+name = "ICEBERG-vk"
+version = "0.3.0"
+dependencies = [
+ "ICEBERG-core",
+ "ICEBERG-formats",
+ "ICEBERG-linux",
+ "ICEBERG-loader",
+ "ICEBERG-pe",
+ "ICEBERG-probe",
+ "ICEBERG-shader",
+ "ICEBERG-win32",
+ "blake3",
+ "image",
+ "libc",
+ "libdeflater",
+ "serde",
+ "sha2 0.10.9",
+ "smallvec",
+ "tempfile",
+ "tracing",
+ "zlib-rs",
+]
+
+[[package]]
+name = "ICEBERG-win32"
+version = "0.3.0"
+dependencies = [
+ "ICEBERG-core",
+ "ICEBERG-linux",
+ "ICEBERG-probe",
+ "ab_glyph",
+ "image",
+ "libc",
+ "serde",
+ "tempfile",
+ "tracing",
+]
+
+[[package]]
 name = "ab_glyph"
 version = "0.2.32"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -752,7 +1055,7 @@ dependencies = [
 name = "cheat-menu"
 version = "0.1.0"
 dependencies = [
- "pengvin-mod",
+ "ICEBERG-mod",
  "tempfile",
 ]
 
@@ -3225,9 +3528,9 @@ dependencies = [
 name = "kerosene"
 version = "0.3.0"
 dependencies = [
+ "ICEBERG-mod",
  "cc",
  "object",
- "pengvin-mod",
  "serde_json",
 ]
 
@@ -4538,309 +4841,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "pengvin"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "base64 0.22.1",
- "blake3",
- "clap",
- "image",
- "libc",
- "libdeflater",
- "object",
- "pengvin-core",
- "pengvin-experiments",
- "pengvin-game",
- "pengvin-gpu",
- "pengvin-gui",
- "pengvin-hle",
- "pengvin-linux",
- "pengvin-loader",
- "pengvin-pe",
- "pengvin-probe",
- "pengvin-profile",
- "pengvin-shader",
- "pengvin-win32",
- "pulldown-cmark",
- "rico",
- "rustix 1.1.6",
- "serde",
- "serde_json",
- "sha1",
- "sha2 0.10.9",
- "tempfile",
- "toml",
- "toml_edit",
- "tracing",
- "walkdir",
-]
-
-[[package]]
-name = "pengvin-core"
-version = "0.3.0"
-dependencies = [
- "serde",
- "serde_json",
- "tempfile",
- "thiserror 2.0.21",
- "toml",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "pengvin-experiments"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "ash",
- "base64 0.22.1",
- "blake3",
- "clap",
- "iroh",
- "libc",
- "linux-raw-sys 0.12.1",
- "pengvin-core",
- "png",
- "rusqlite",
- "rustix 1.1.6",
- "serde",
- "serde_json",
- "sha1",
- "tempfile",
- "tokio",
- "toml",
- "wayland-client",
- "wayland-protocols",
- "zstd",
-]
-
-[[package]]
-name = "pengvin-formats"
-version = "0.3.0"
-dependencies = [
- "fast-bcpack",
-]
-
-[[package]]
-name = "pengvin-game"
-version = "0.3.0"
-dependencies = [
- "blake3",
- "pengvin-core",
- "pengvin-pe",
- "rico",
-]
-
-[[package]]
-name = "pengvin-gpu"
-version = "0.3.0"
-dependencies = [
- "blake3",
- "iced-x86",
- "image",
- "libc",
- "libdeflater",
- "pengvin-core",
- "pengvin-formats",
- "pengvin-linux",
- "pengvin-loader",
- "pengvin-pe",
- "pengvin-probe",
- "pengvin-shader",
- "pengvin-vk",
- "pengvin-win32",
- "resvg",
- "rusqlite",
- "serde",
- "sha2 0.10.9",
- "smallvec",
- "tempfile",
- "tracing",
- "zlib-rs",
- "zstd",
-]
-
-[[package]]
-name = "pengvin-gui"
-version = "0.3.0"
-dependencies = [
- "fontique",
- "i-slint-core",
- "pengvin-linux",
- "png",
- "rfd",
- "slint",
- "slint-build",
-]
-
-[[package]]
-name = "pengvin-hle"
-version = "0.3.0"
-dependencies = [
- "blake3",
- "libc",
- "libdeflater",
- "opus-pure",
- "pengvin-core",
- "pengvin-formats",
- "pengvin-gpu",
- "pengvin-linux",
- "pengvin-loader",
- "pengvin-pe",
- "pengvin-probe",
- "pengvin-win32",
- "rico",
- "serde",
- "tempfile",
- "tracing",
- "zlib-rs",
-]
-
-[[package]]
-name = "pengvin-kernel"
-version = "0.3.0"
-dependencies = [
- "libc",
-]
-
-[[package]]
-name = "pengvin-linux"
-version = "0.3.0"
-dependencies = [
- "gimli",
- "libc",
- "pengvin-probe",
- "tempfile",
- "tracing",
-]
-
-[[package]]
-name = "pengvin-loader"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "blake3",
- "libc",
- "libloading",
- "memchr",
- "object",
- "pengvin-core",
- "pengvin-linux",
- "pengvin-mod",
- "pengvin-pe",
- "pengvin-probe",
- "pengvin-win32",
- "rico",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror 2.0.21",
- "toml",
- "tracing",
-]
-
-[[package]]
-name = "pengvin-mod"
-version = "0.3.0"
-
-[[package]]
-name = "pengvin-mod-sdk"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "clap",
- "libloading",
- "object",
- "pengvin-mod",
- "tempfile",
-]
-
-[[package]]
-name = "pengvin-nvml"
-version = "0.3.0"
-
-[[package]]
-name = "pengvin-pe"
-version = "0.3.0"
-dependencies = [
- "object",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "pengvin-probe"
-version = "0.3.0"
-
-[[package]]
-name = "pengvin-profile"
-version = "0.3.0"
-dependencies = [
- "gimli",
- "iced-x86",
- "libc",
- "libdeflater",
- "object",
- "pengvin-linux",
- "pengvin-loader",
- "pengvin-probe",
- "rustc-demangle",
- "serde_json",
-]
-
-[[package]]
-name = "pengvin-shader"
-version = "0.3.0"
-dependencies = [
- "pengvin-core",
- "proc-macro2",
- "sha2 0.10.9",
- "smallvec",
- "thiserror 2.0.21",
- "zlib-rs",
-]
-
-[[package]]
-name = "pengvin-vk"
-version = "0.3.0"
-dependencies = [
- "blake3",
- "image",
- "libc",
- "libdeflater",
- "pengvin-core",
- "pengvin-formats",
- "pengvin-linux",
- "pengvin-loader",
- "pengvin-pe",
- "pengvin-probe",
- "pengvin-shader",
- "pengvin-win32",
- "serde",
- "sha2 0.10.9",
- "smallvec",
- "tempfile",
- "tracing",
- "zlib-rs",
-]
-
-[[package]]
-name = "pengvin-win32"
-version = "0.3.0"
-dependencies = [
- "ab_glyph",
- "image",
- "libc",
- "pengvin-core",
- "pengvin-linux",
- "pengvin-probe",
- "serde",
- "tempfile",
- "tracing",
-]
-
-[[package]]
 name = "percent-encoding"
 version = "2.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5196,7 +5196,7 @@ checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
 name = "radio-volume"
 version = "0.1.0"
 dependencies = [
- "pengvin-mod",
+ "ICEBERG-mod",
 ]
 
 [[package]]
@@ -5438,10 +5438,10 @@ dependencies = [
 name = "rico"
 version = "0.3.0"
 dependencies = [
- "pengvin-core",
- "pengvin-linux",
- "pengvin-probe",
- "pengvin-win32",
+ "ICEBERG-core",
+ "ICEBERG-linux",
+ "ICEBERG-probe",
+ "ICEBERG-win32",
  "serde",
  "thiserror 2.0.21",
  "tracing",
@@ -7099,6 +7099,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 name = "villain-wear"
 version = "0.2.1"
 dependencies = [
+ "ICEBERG-mod",
  "cac-body-pure",
  "cac-core",
  "cac-input-pure",
@@ -7106,14 +7107,13 @@ dependencies = [
  "cac-ui",
  "libc",
  "miniz_oxide 0.8.9",
- "pengvin-mod",
 ]
 
 [[package]]
 name = "vise-bridge"
 version = "0.3.0"
 dependencies = [
- "pengvin-mod",
+ "ICEBERG-mod",
  "serde_json",
 ]
 
@@ -7237,7 +7237,7 @@ dependencies = [
 name = "wasted-extender"
 version = "1.10.0"
 dependencies = [
- "pengvin-mod",
+ "ICEBERG-mod",
 ]
 
 [[package]]

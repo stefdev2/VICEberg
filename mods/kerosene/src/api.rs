@@ -1,5 +1,5 @@
 //! The plugin API: ViceHook's SDK (`vicehook/inc/main.h`, Script Hook V's shape) and the
-//! `pv_*` extensions of the old PengVIn Mods runtime, over `pengvin_mod::Host`. Names and C
+//! `pv_*` extensions of the old ICEBERG Mods runtime, over `ICEBERG_mod::Host`. Names and C
 //! signatures are the SDK's; `compat/include/vhshim.h` lists the shim's own helpers.
 #![allow(non_snake_case)]
 use crate::{
@@ -11,7 +11,7 @@ use crate::{
     pad::XPad,
     text,
 };
-use pengvin_mod::input::{BLOCK_ALL_PAD, BLOCK_KEYBOARD, BLOCK_MOUSE, BLOCK_PAD_NAV};
+use ICEBERG_mod::input::{BLOCK_ALL_PAD, BLOCK_KEYBOARD, BLOCK_MOUSE, BLOCK_PAD_NAV};
 use std::{
     cell::UnsafeCell,
     ffi::{CStr, CString, c_char, c_void},
@@ -85,7 +85,7 @@ fn invoke(hash: u64, args: &[u64]) -> Option<[u64; RESULT_CELLS]> {
         warn_once(hash, "not bound in this title");
         return None;
     }
-    // SAFETY: the plugin answers for the signature, as with ViceHook; PengVIn checks the
+    // SAFETY: the plugin answers for the signature, as with ViceHook; ICEBERG checks the
     // thread and argument count and recovers a faulting handler.
     host::unguarded(|| unsafe { h.natives().call::<RESULT_CELLS>(hash, args) })
 }
@@ -200,7 +200,7 @@ pub extern "C" fn vhshim_in_view() -> bool {
     guarded(false, || host::host().is_some_and(|h| h.input().window_focused()))
 }
 
-/// PengVIn has neither ViceHook's console nor its plugin reload: no keys of its own.
+/// ICEBERG has neither ViceHook's console nor its plugin reload: no keys of its own.
 #[unsafe(no_mangle)]
 pub extern "C" fn getHookKey(which: i32) -> i32 {
     if (0..=1).contains(&which) { 0 } else { -1 }
@@ -336,7 +336,7 @@ pub unsafe extern "C" fn vhshim_image(base: *mut usize, size: *mut usize) {
     }
 }
 
-/// PengVIn's data folder for the plugin, `<mods>/.pengvin/data/<mod-id>`.
+/// ICEBERG's data folder for the plugin, `<mods>/.ICEBERG/data/<mod-id>`.
 #[unsafe(no_mangle)]
 pub extern "C" fn vhshim_data_dir() -> *const c_char {
     host::data_dir_cstr()
@@ -465,7 +465,7 @@ unsafe extern "C" {
 
 fn call_win64(f: usize, args: &[u64]) -> Option<u64> {
     let h = host::host()?;
-    // SAFETY: PengVIn guards the call; the arguments are the function's.
+    // SAFETY: ICEBERG guards the call; the arguments are the function's.
     host::unguarded(|| unsafe { h.memory().call_win64(f, args) }).ok()
 }
 

@@ -1,14 +1,14 @@
-//! PengVIn Hotkey Editor integration for Villain Wear (`host.actions()` + `host.actions_ext()`).
+//! ICEBERG Hotkey Editor integration for Villain Wear (`host.actions()` + `host.actions_ext()`).
 //!
 //! All user-facing hotkeys are registered during `NativeMod::register()` so they appear in
-//! Pause -> Settings -> PengVIn -> Mods -> Villain Wear and can be rebound live.
+//! Pause -> Settings -> ICEBERG -> Mods -> Villain Wear and can be rebound live.
 
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering::*};
 
 use cac_ui::app::PadButton;
-use pengvin_mod::Host;
-use pengvin_mod::actions::{ActionId, KeyChord, PadChord};
-use pengvin_mod::input::{
+use ICEBERG_mod::Host;
+use ICEBERG_mod::actions::{ActionId, KeyChord, PadChord};
+use ICEBERG_mod::input::{
     MOD_ALT, MOD_CTRL, MOD_SHIFT, PAD_A, PAD_B, PAD_DPAD_DOWN, PAD_DPAD_LEFT, PAD_DPAD_RIGHT,
     PAD_DPAD_UP, PAD_LEFT_SHOULDER, PAD_LEFT_THUMB, PAD_MENU, PAD_RIGHT_SHOULDER, PAD_RIGHT_THUMB,
     PAD_VIEW, PAD_X, PAD_Y, VK_6, VK_C, VK_CONTROL, VK_F5, VK_LCONTROL, VK_LMENU, VK_LSHIFT,
@@ -33,7 +33,7 @@ pub struct ActionSpec {
     pub consume: bool,
 }
 
-/// Complete list of Villain Wear hotkeys surfaced in PengVIn's Hotkey Editor.
+/// Complete list of Villain Wear hotkeys surfaced in ICEBERG's Hotkey Editor.
 pub const ACTION_SPECS: [ActionSpec; 7] = [
     ActionSpec {
         id: ID_TOGGLE_STUDIO,

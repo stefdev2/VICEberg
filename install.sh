@@ -5,9 +5,9 @@ rid=z2K8fticzSEZb5PF9YDFk2GHY3V3b
 delegate=z6MkkqggdCL9gzKmDcrEYVjT4NW5TbB8E6jmkrnW34sj9oih
 stable_base=bf8b867d61cf02a8379d2eae67941a0b53b10f5e
 unstable_base=0d45d77f6ebfb53b64775b1286a5e1f7c1e013d7
-box=pengvin
+box=ICEBERG
 box_image=docker.io/library/archlinux:latest
-box_mark=/etc/pengvin-installer-box
+box_mark=/etc/ICEBERG-installer-box
 box_packages=(base-devel git python rustup glslang ninja cmake unzip 7zip vulkan-headers vulkan-icd-loader
   libxcb libx11 libxshmfence libxrandr wayland libpipewire libxcursor libxi libxss libxkbcommon-x11 fontconfig
   alsa-lib libpulse)
@@ -25,7 +25,7 @@ step() {
 
 progress() {
   if [[ $mode == --update && $report == --progress ]]; then
-    printf '::pengvin::%s\n' "$*"
+    printf '::ICEBERG::%s\n' "$*"
   fi
 }
 
@@ -45,7 +45,7 @@ box_needed() {
 
 enter_box() {
   command -v distrobox >/dev/null ||
-    stop "Install Distrobox first: on this system PengVIn builds in a box of its own."
+    stop "Install Distrobox first: on this system ICEBERG builds in a box of its own."
   local script reply reported code=0
   if [[ -f ${BASH_SOURCE[0]:-} ]]; then
     script=$(<"${BASH_SOURCE[0]}")
@@ -59,7 +59,7 @@ enter_box() {
     distrobox create --yes --name "$box" --image "$box_image" --init-hooks "touch $box_mark" >&2 ||
       stop "Could not create the $box Distrobox."
   fi
-  reply=$(mktemp "$HOME/.pengvin-install.XXXXXXXX")
+  reply=$(mktemp "$HOME/.ICEBERG-install.XXXXXXXX")
   trap 'rm -f -- "$reply"' EXIT
   distrobox enter -n "$box" -- bash -c '
     reply=$1; shift
@@ -89,7 +89,7 @@ box_tools() {
 
 find_radicle() {
   local folder folders
-  rad=$(command -v rad) || stop "Install Radicle to get PengVIn updates."
+  rad=$(command -v rad) || stop "Install Radicle to get ICEBERG updates."
   IFS=: read -ra folders <<<"$PATH"
   for folder in "${folders[@]}"; do
     if [[ $folder == /* && -x $folder/rad && -x $folder/git-remote-rad ]]; then
@@ -114,7 +114,7 @@ require_build_tools() {
     done
     stop "Install a C compiler first."
   fi
-  if [[ -f $build/crates/pengvin-gpu/build.rs ]] && ! command -v glslangValidator >/dev/null; then
+  if [[ -f $build/crates/ICEBERG-gpu/build.rs ]] && ! command -v glslangValidator >/dev/null; then
     local id
     for id in $(. /etc/os-release && echo "${ID:-} ${ID_LIKE:-}"); do
       case $id in
@@ -153,7 +153,7 @@ sync_release() {
   if [[ ! -d $store ]]; then
     [[ $sources == false ]] || return 0
     until asked=$SECONDS; "$rad" seed --no-fetch --scope followed "rad:$rid" >&2; do
-      ((SECONDS - asked >= 5)) || stop "Could not add PengVIn to Radicle." 20
+      ((SECONDS - asked >= 5)) || stop "Could not add ICEBERG to Radicle." 20
       ((SECONDS < give_up)) || stop "Radicle is still catching up with its network. Try again in a few minutes." 20
     done
   fi
@@ -168,7 +168,7 @@ sync_release() {
   # Every run looks up the seeds again, so one found since the last run gets its turn.
   until timeout -k 3 "$limit" "$rad" sync --fetch --replicas 1 "${peers[@]}" --timeout 10s --signed-refs-feature-level parent "rad:$rid" >&2 && [[ -d $store ]]; do
     peers=()
-    ((SECONDS < give_up)) || stop "Could not sync PengVIn. Check your connections with '$rad_shown node status'." 20
+    ((SECONDS < give_up)) || stop "Could not sync ICEBERG. Check your connections with '$rad_shown node status'." 20
     sleep 3
   done
 }
@@ -189,7 +189,7 @@ revision() {
 
 check_revision() {
   local attempt
-  previous=$(git -C "$src" rev-parse --verify -q "refs/pengvin/$branch" 2>/dev/null) || previous=
+  previous=$(git -C "$src" rev-parse --verify -q "refs/ICEBERG/$branch" 2>/dev/null) || previous=
   for attempt in first retry; do
     if [[ $attempt == retry ]]; then
       [[ $sources == false && $synced == true ]] || break
@@ -239,15 +239,15 @@ fetch_source() {
     return
   fi
   if [[ $branch == main ]]; then channel=unstable; fi
-  if ! other=$(git -C "$src" rev-parse --verify -q "refs/pengvin/$channel"); then
+  if ! other=$(git -C "$src" rev-parse --verify -q "refs/ICEBERG/$channel"); then
     other=$(revision "$channel") || stop "No recent release could be verified for $channel." 20
     git -C "$store" merge-base --is-ancestor "$head" "$other" || stop "The installed build is not in the $channel history." 30
-    git -C "$src" update-ref "refs/pengvin/$channel" "$head" || stop "Cannot save the $channel revision." 30
+    git -C "$src" update-ref "refs/ICEBERG/$channel" "$head" || stop "Cannot save the $channel revision." 30
     other=$head
   fi
   if [[ $head != "$other" ]]; then
     local restored
-    restored=$(git -C "$src" rev-parse --verify -q refs/pengvin/restored) || restored=
+    restored=$(git -C "$src" rev-parse --verify -q refs/ICEBERG/restored) || restored=
     [[ $head == "$restored" && -n $other ]] && git -C "$src" merge-base --is-ancestor "$head" "$other" ||
       stop "The release does not follow the installed build." 30
   fi
@@ -255,10 +255,10 @@ fetch_source() {
 }
 
 save_revision() {
-  local action="delete refs/pengvin/restored"
-  if [[ -n $restore ]]; then action="update refs/pengvin/restored $restore"; fi
+  local action="delete refs/ICEBERG/restored"
+  if [[ -n $restore ]]; then action="update refs/ICEBERG/restored $restore"; fi
   git -C "$src" update-ref --stdin <<EOF || stop "Cannot save the $branch revision." 30
-update refs/pengvin/$branch $tip
+update refs/ICEBERG/$branch $tip
 $action
 EOF
 }
@@ -280,21 +280,21 @@ build_release() {
   save_revision
   progress build
   [[ $clean == false ]] || clean_builds
-  step "Building PengVIn"
-  (cd "$build" && CARGO_TARGET_DIR=$data/target cargo build --release --locked -p pengvin) || stop "Build failed." 40
-  "$data/target/release/pengvin" --version >/dev/null || stop "The new build does not start." 40
+  step "Building ICEBERG"
+  (cd "$build" && CARGO_TARGET_DIR=$data/target cargo build --release --locked -p ICEBERG) || stop "Build failed." 40
+  "$data/target/release/ICEBERG" --version >/dev/null || stop "The new build does not start." 40
   progress install
   # Cheat Menu, Villain Wear and Kerosene build here only when switched on; the launcher builds
   # the others when a player switches them on.
-  if [[ $("$data/target/release/pengvin" install --help 2>/dev/null) == *--source* ]]; then
-    "$data/target/release/pengvin" install --source "$build" || stop "Installation failed." 40
+  if [[ $("$data/target/release/ICEBERG" install --help 2>/dev/null) == *--source* ]]; then
+    "$data/target/release/ICEBERG" install --source "$build" || stop "Installation failed." 40
   else
     install_older
   fi
 }
 
-# Cargo keeps every earlier build of PengVIn's own crates in the target folder, and each update adds
-# another. With --clean-builds cargo removes them first; the crates PengVIn uses from crates.io stay.
+# Cargo keeps every earlier build of ICEBERG's own crates in the target folder, and each update adds
+# another. With --clean-builds cargo removes them first; the crates ICEBERG uses from crates.io stay.
 # A failed clean leaves at most part of them, which the build makes again, so the update goes on.
 clean_builds() {
   [[ -d $data/target && ! -L $data/target && ! -L $build ]] || return 0
@@ -317,7 +317,7 @@ install_older() {
   if [[ -f $build/mods/kerosene/Cargo.toml ]] && build_kerosene; then
     kerosene=(--kerosene "$build/mods/kerosene")
   fi
-  "$data/target/release/pengvin" install ${kerosene[@]+"${kerosene[@]}"} || stop "Installation failed." 40
+  "$data/target/release/ICEBERG" install ${kerosene[@]+"${kerosene[@]}"} || stop "Installation failed." 40
 }
 
 build_kerosene() {
@@ -349,16 +349,16 @@ record_channel() {
 installed() {
   local current
   current=$(readlink -f "$data/current") || return 1
-  [[ -x $pengvin && ${current##*/} == "${release:0:12}-"* ]]
+  [[ -x $ICEBERG && ${current##*/} == "${release:0:12}-"* ]]
 }
 
 main() {
-  [[ $(uname -sm) == 'Linux x86_64' ]] || stop "PengVIn runs on x86-64 Linux, and this is $(uname -sm)"
+  [[ $(uname -sm) == 'Linux x86_64' ]] || stop "ICEBERG runs on x86-64 Linux, and this is $(uname -sm)"
   [[ $(id -u) != 0 ]] || stop "Run this as your own user, not as root."
   local data=${XDG_DATA_HOME:-}
   [[ $data == /* ]] || data=$HOME/.local/share
-  data=$data/PengVIn
-  local src=$data/src build=$data/build pengvin=$data/current/pengvin mode=install report= tool release
+  data=$data/ICEBERG
+  local src=$data/src build=$data/build ICEBERG=$data/current/ICEBERG mode=install report= tool release
   local branch=main option tip restore= history=false sources=false refresh=false synced=false store signed previous
   local rad rad_shown typed clean=false
   local args=("$@")
@@ -406,7 +406,7 @@ main() {
     sync_release
     synced=true
   fi
-  [[ -d $store ]] || stop "Check for updates to download PengVIn with Radicle." 20
+  [[ -d $store ]] || stop "Check for updates to download ICEBERG with Radicle." 20
   read_signed
   if [[ $sources == true ]]; then
     printf '%s\0' "$store"
@@ -445,10 +445,10 @@ main() {
   [[ $mode == install ]] || return 0
   exec 9>&-
   if [[ -n ${WAYLAND_DISPLAY:-}${DISPLAY:-} ]]; then
-    setsid -f "$pengvin" gui </dev/null >/dev/null 2>&1
-    step "PengVIn is open, and it is in your application menu from now on"
+    setsid -f "$ICEBERG" gui </dev/null >/dev/null 2>&1
+    step "ICEBERG is open, and it is in your application menu from now on"
   else
-    step "PengVIn is in your application menu"
+    step "ICEBERG is in your application menu"
   fi
 }
 

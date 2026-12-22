@@ -1,4 +1,4 @@
-# Native Linux ABI v1.1 mod for PengVIn: F11 in-title cheat menu.
+# Native Linux ABI v1.1 mod for ICEBERG: F11 in-title cheat menu.
 # Build from the workspace:
 #   cargo build -p cheat-menu
 [package]
@@ -13,7 +13,7 @@ name = "cheat_menu"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-pengvin-mod = { path = "../../crates/pengvin-mod" }
+ICEBERG-mod = { path = "../../crates/ICEBERG-mod" }
 
 [dev-dependencies]
 tempfile.workspace = true

@@ -29,7 +29,7 @@
 
 namespace carry {
 
-#if defined(PENGVIN_NATIVE)
+#if defined(ICEBERG_NATIVE)
 namespace {
 constexpr uint32_t kImageSize = 0x0B06D000u;
 constexpr uint64_t kManagerRva = 0x0A922BD8;   // CInventoryManager*

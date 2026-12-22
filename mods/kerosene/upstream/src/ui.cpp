@@ -732,7 +732,7 @@ const char* const kHotkeyLabels[] = {"Open / Close Menu", "Clean Recording Mode"
 const char* const kHotkeyIni[] = {"menu_key", "clean_key", "ghost_key", "noclip_key", "first_person_key", "waypoint_key",
                                   "undo_teleport_key", "auto_drive_key", "vehicle_jump_key", "restore_character_key",
                                   "spooner_key", "reload_plugins_key"};  // the last one isn't written: ViceHook keeps its key (ViceHook.ini)
-const int kAutoPengVIn[] = {VK_F4, VK_F8, VK_F9, VK_F6, VK_F7, 0, 0, 0, 0, 0, VK_END, 0};
+const int kAutoICEBERG[] = {VK_F4, VK_F8, VK_F9, VK_F6, VK_F7, 0, 0, 0, 0, 0, VK_END, 0};
 const int kAutoVictory[] = {VK_F7, VK_F8, VK_F9, VK_F11, VK_F5, 0, 0, 0, 0, 0, VK_F6, 0};
 const int kAutoDarner[] = {VK_F6, VK_F10, VK_F9, VK_F11, VK_F5, 0, 0, 0, 0, 0, VK_F12, 0};
 // larp and its forks (0.10.2, PR #49 by Marek-Codex; issues #43 and #39). larp uses F6 (lets the mouse go, in its
@@ -765,7 +765,7 @@ const int kAutoVodka[] = {VK_F4, VK_F3, VK_F2, VK_F11, VK_F12, 0, 0, 0, 0, 0, VK
 // wheel or end your model, so they're off until you pick a key for them (Settings > Hotkeys; Auto Drive's, Vehicle
 // Jump's and Restore Original Character's also on their own pages).
 static_assert(std::size(kHotkeyLabels) == size_t(Hotkey::Count) && std::size(kHotkeyIni) == size_t(Hotkey::Count) &&
-                  std::size(kAutoPengVIn) == size_t(Hotkey::Count) &&
+                  std::size(kAutoICEBERG) == size_t(Hotkey::Count) &&
                   std::size(kAutoVictory) == size_t(Hotkey::Count) && std::size(kAutoDarner) == size_t(Hotkey::Count) &&
                   std::size(kAutoLarp) == size_t(Hotkey::Count) && std::size(kAutoNerr) == size_t(Hotkey::Count) &&
                   std::size(kAutoMiniXS) == size_t(Hotkey::Count) && std::size(kAutoVodka) == size_t(Hotkey::Count),
@@ -839,7 +839,7 @@ static bool underNerr() {
 // Vodka's keys, not larp's).
 Layer layer() {
     static const Layer detected = [] {
-        return Layer::PengVIn;
+        return Layer::ICEBERG;
         std::wstring folder, nameBuf;
         programPath(folder, nameBuf);
         if (nameBuf.empty()) return Layer::Victory;
@@ -861,7 +861,7 @@ const char* layerName() {
     switch (layer()) {
         case Layer::Darner: return "darner";
         case Layer::Larp: return underMiniXS() ? "MiniXS (larp)" : underBandaid() ? "bandaid (larp)" : underNerr() ? "Nerr (larp)" : "larp (CNF)";
-        case Layer::PengVIn: return "PengVIn";
+        case Layer::ICEBERG: return "ICEBERG";
         case Layer::Vodka: return "Vodka";
         default: return "VIctory";
     }
@@ -880,7 +880,7 @@ int keyFromName(const std::string& name) {
     return 0;
 }
 bool reservedKey(int vk, std::string* who) {
-    if(vk==VK_F1 || vk==VK_F2 || vk==VK_F3 || vk==VK_F11) {if(who)*who="PengVIn";return true;}
+    if(vk==VK_F1 || vk==VK_F2 || vk==VK_F3 || vk==VK_F11) {if(who)*who="ICEBERG";return true;}
     if(vk==VK_F5) {if(who)*who="Villain Wear";return true;}
     if (layer() == Layer::Vodka && vk >= VK_F5 && vk <= VK_F10) {
         static const char* const actions[] = {
@@ -983,7 +983,7 @@ int autoHotkey(Hotkey h) {
     switch (layer()) {
         case Layer::Darner: return kAutoDarner[int(h)];
         case Layer::Larp: return (underMiniXS() ? kAutoMiniXS : underNerr() ? kAutoNerr : kAutoLarp)[int(h)];
-        case Layer::PengVIn: return kAutoPengVIn[int(h)];
+        case Layer::ICEBERG: return kAutoICEBERG[int(h)];
         case Layer::Vodka: return kAutoVodka[int(h)];
         default: return kAutoVictory[int(h)];
     }

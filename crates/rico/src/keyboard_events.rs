@@ -18,7 +18,7 @@ pub use partial::{
 };
 pub use typing::{View as TypingView, view as typing_view};
 
-use pengvin_linux::title;
+use ICEBERG_linux::title;
 use std::ffi::c_void;
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicU8, Ordering};
 
@@ -99,7 +99,7 @@ const PAD_INDEX: u32 = 1;
 
 type KeyEntry = (u32, Vec<u32>, Vec<u32>);
 
-static KEY_MAP: pengvin_probe::Mutex<Vec<KeyEntry>> = pengvin_probe::Mutex::new(Vec::new());
+static KEY_MAP: ICEBERG_probe::Mutex<Vec<KeyEntry>> = ICEBERG_probe::Mutex::new(Vec::new());
 
 pub const MOVEMENT: [(&str, &str); 4] =
     [("MOVE_FORWARD", "W"), ("MOVE_BACK", "S"), ("MOVE_LEFT", "A"), ("MOVE_RIGHT", "D")];
@@ -220,7 +220,7 @@ fn dpad_arrow(key: u32) -> bool {
     ARROWS.contains(&key) && move_direction(key).is_none() && arrows_are_dpad()
 }
 
-static DOWN: pengvin_probe::Mutex<Vec<u32>> = pengvin_probe::Mutex::new(Vec::new());
+static DOWN: ICEBERG_probe::Mutex<Vec<u32>> = ICEBERG_probe::Mutex::new(Vec::new());
 
 const VEH_ACCEL_ACTION: u32 = 0x5b9f_d4e2;
 const RADIAL_SLOT_NEXT: u32 = 0xe71f_89b8; // INPUT_RADIAL_MENU_SLOT_NAV_NEXT
@@ -364,8 +364,8 @@ pub(crate) fn note_prompt_picture(number: u32) {
     if counts {
         ROTATE_ASKED_MS.store(now, Ordering::Relaxed);
     }
-    if pengvin_probe::ON || cfg!(feature = "diagnostics") {
-        static LAST: pengvin_probe::Mutex<Option<(u64, bool)>> = pengvin_probe::Mutex::new(None);
+    if ICEBERG_probe::ON || cfg!(feature = "diagnostics") {
+        static LAST: ICEBERG_probe::Mutex<Option<(u64, bool)>> = ICEBERG_probe::Mutex::new(None);
         let previous = LAST.lock().unwrap_or_else(|e| e.into_inner()).replace((now, counts));
         if previous.is_none_or(|(at, last)| last != counts || now.saturating_sub(at) > ROTATE_PROMPT_HOLD_MS) {
             tracing::info!(
@@ -408,7 +408,7 @@ fn rotate_step(state: Rotate, asked: bool, look: bool) -> (Rotate, bool) {
 /// camera, or one still up after a lock breaks, would turn the camera with the stick held at its
 /// edge).
 fn rotate_screen(asked: bool, look: bool) -> bool {
-    static STATE: pengvin_probe::Mutex<Rotate> = pengvin_probe::Mutex::new(Rotate::Idle);
+    static STATE: ICEBERG_probe::Mutex<Rotate> = ICEBERG_probe::Mutex::new(Rotate::Idle);
     let mut state = STATE.lock().unwrap_or_else(|p| p.into_inner());
     let (next, on) = rotate_step(*state, asked, look);
     if next != *state && matches!(next, Rotate::LookOff | Rotate::Ended) {
@@ -450,7 +450,7 @@ fn unseen_right_stick(bound: &[u32]) -> Vec<u32> {
 }
 
 fn log_unseen_right_stick(base: usize, unseen: &[u32], look: bool) {
-    static LAST: pengvin_probe::Mutex<Vec<u32>> = pengvin_probe::Mutex::new(Vec::new());
+    static LAST: ICEBERG_probe::Mutex<Vec<u32>> = ICEBERG_probe::Mutex::new(Vec::new());
     let mut last = LAST.lock().unwrap_or_else(|p| p.into_inner());
     if last.as_slice() == unseen {
         return;
@@ -720,8 +720,8 @@ fn minigame_key(key: u32) -> bool {
     move_direction(key).is_some()
 }
 
-static TAP_LEVEL: pengvin_probe::Mutex<(f32, Option<std::time::Instant>)> =
-    pengvin_probe::Mutex::new((0.0, None));
+static TAP_LEVEL: ICEBERG_probe::Mutex<(f32, Option<std::time::Instant>)> =
+    ICEBERG_probe::Mutex::new((0.0, None));
 
 const TAP_TOP: f32 = 0.5;
 
@@ -824,8 +824,8 @@ pub(crate) static IN_VEHICLE: std::sync::atomic::AtomicBool =
 
 static WALKING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-static WHEEL_HOLD: pengvin_probe::Mutex<Option<(u32, std::time::Instant, std::time::Duration)>> =
-    pengvin_probe::Mutex::new(None);
+static WHEEL_HOLD: ICEBERG_probe::Mutex<Option<(u32, std::time::Instant, std::time::Duration)>> =
+    ICEBERG_probe::Mutex::new(None);
 
 /// Off by default: the ramp's steps after the first reach the title only in the stand-in pad's reading ([`held_axes`]),
 /// which it reads only while the pad is claimed, so steering stayed at the first steps (about a tenth of full lock).
@@ -902,9 +902,9 @@ impl SteerRamp {
     }
 }
 
-static STEER_RAMP: pengvin_probe::Mutex<SteerRamp> = pengvin_probe::Mutex::new(SteerRamp::new(110.0));
+static STEER_RAMP: ICEBERG_probe::Mutex<SteerRamp> = ICEBERG_probe::Mutex::new(SteerRamp::new(110.0));
 
-static RELAY_TARGET: pengvin_probe::Mutex<Option<(usize, Handler)>> = pengvin_probe::Mutex::new(None);
+static RELAY_TARGET: ICEBERG_probe::Mutex<Option<(usize, Handler)>> = ICEBERG_probe::Mutex::new(None);
 
 const MAP_ACTION: u32 = joaat("INPUT_MAP");
 static MAP_SHORTCUT: AtomicU32 = AtomicU32::new(0);
@@ -952,7 +952,7 @@ impl MapShortcut {
     }
 }
 
-static MAP_VIA: pengvin_probe::Mutex<Option<MapShortcut>> = pengvin_probe::Mutex::new(None);
+static MAP_VIA: ICEBERG_probe::Mutex<Option<MapShortcut>> = ICEBERG_probe::Mutex::new(None);
 
 fn map_via_pause(me: &Relay, key: u32, kind: u32) -> bool {
     if key == 0 {
@@ -1345,7 +1345,7 @@ fn watch_menus(base: usize) {
             // beside the level given: whether the reading reaches the screen.
             let title = f32::from_bits(read32(script_ptrs[0] + 0xe4));
             let given = typing::last_level();
-            static SAID: pengvin_probe::Mutex<(f32, f32)> = pengvin_probe::Mutex::new((0.0, 0.0));
+            static SAID: ICEBERG_probe::Mutex<(f32, f32)> = ICEBERG_probe::Mutex::new((0.0, 0.0));
             let mut said = SAID.lock().unwrap_or_else(|p| p.into_inner());
             if (title - said.0).abs() > 0.1 || (given - said.1).abs() > 0.1 {
                 *said = (title, given);
@@ -1446,7 +1446,7 @@ impl HeldKey {
     }
 }
 
-static HELD: pengvin_probe::Mutex<Vec<HeldKey>> = pengvin_probe::Mutex::new(Vec::new());
+static HELD: ICEBERG_probe::Mutex<Vec<HeldKey>> = ICEBERG_probe::Mutex::new(Vec::new());
 
 fn is_trigger(source: u32) -> bool {
     matches!(source, 0x3009 | 0x300c)
@@ -1557,7 +1557,7 @@ fn apply_release(held: &mut Vec<HeldKey>, key: u32, mut emit: impl FnMut(u32, u3
 /// screen. A key's own pad event followed by the key's event never did; the
 /// two the other way round did at every press, W's too. The title's thread
 /// is not it: the keyboard's events come on several of its threads.
-static PENDING: pengvin_probe::Mutex<Vec<Event>> = pengvin_probe::Mutex::new(Vec::new());
+static PENDING: ICEBERG_probe::Mutex<Vec<Event>> = ICEBERG_probe::Mutex::new(Vec::new());
 
 fn send_pad_event(source: u32, kind: u32, value: f32) {
     PENDING
@@ -1671,7 +1671,7 @@ const LAST_SOURCE: usize = 0xab7_b114;
 /// its reading has a button down (seen in the title with a watch on the byte).
 const PAD_CONNECTED: usize = 0x9ab_213c;
 
-static PAIR_TAP: pengvin_probe::Mutex<Option<std::time::Instant>> = pengvin_probe::Mutex::new(None);
+static PAIR_TAP: ICEBERG_probe::Mutex<Option<std::time::Instant>> = ICEBERG_probe::Mutex::new(None);
 
 pub fn pair_tap_active() -> bool {
     PAIR_TAP
@@ -1754,7 +1754,7 @@ pub fn claim_pad_device() {
 
 /// The key's or mouse button's device in use a claim replaced (0: none since the last give-back).
 static CLAIMED_FROM: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
-static LAST_CLAIM: pengvin_probe::Mutex<Option<std::time::Instant>> = pengvin_probe::Mutex::new(None);
+static LAST_CLAIM: ICEBERG_probe::Mutex<Option<std::time::Instant>> = ICEBERG_probe::Mutex::new(None);
 
 /// How long after the last claim the pad is still the screen's: claims come every poll while a
 /// wheel, the map's keys, a minigame's stick or a flick holds it.
@@ -1949,8 +1949,8 @@ fn release_all_held(into_menu: bool) {
 /// rax, gs:[0x58]`) on the bar's menu opened with E. If the thread does not start,
 /// the release goes with the next key ([`PENDING`]).
 fn release_all_held_into_menu() {
-    let started = pengvin_win32::thread::spawn_with_teb(
-        pengvin_linux::thread::Class::Io,
+    let started = ICEBERG_win32::thread::spawn_with_teb(
+        ICEBERG_linux::thread::Class::Io,
         "menu release",
         0,
         || release_all_held(true),
@@ -1977,8 +1977,8 @@ struct Moves {
     bounced: Vec<(u32, Vec<u32>)>,
 }
 
-static MOVES: pengvin_probe::Mutex<Moves> =
-    pengvin_probe::Mutex::new(Moves { last: Vec::new(), bounced: Vec::new() });
+static MOVES: ICEBERG_probe::Mutex<Moves> =
+    ICEBERG_probe::Mutex::new(Moves { last: Vec::new(), bounced: Vec::new() });
 
 /// Within this of a move A to B, a move back B to A says B ended because the key left A.
 const BOUNCE: std::time::Duration = std::time::Duration::from_secs(3);
@@ -2481,7 +2481,7 @@ impl RadioZ {
     }
 }
 
-static RADIO_Z: pengvin_probe::Mutex<RadioZ> = pengvin_probe::Mutex::new(RadioZ::Idle);
+static RADIO_Z: ICEBERG_probe::Mutex<RadioZ> = ICEBERG_probe::Mutex::new(RadioZ::Idle);
 
 /// On in a vehicle (RICO's own condition, "Key unless RICO_IN_VEHICLE").
 const IN_VEHICLE_ID: u32 = joaat("RICO_IN_VEHICLE");
@@ -2536,17 +2536,17 @@ impl CameraKey {
     }
 }
 
-static CAMERA_KEY: pengvin_probe::Mutex<CameraKey> = pengvin_probe::Mutex::new(CameraKey::Idle);
+static CAMERA_KEY: ICEBERG_probe::Mutex<CameraKey> = ICEBERG_probe::Mutex::new(CameraKey::Idle);
 /// The codes a camera change's tap holds down until [`camera_key_poll`] lets them go.
-static CAMERA_CODES: pengvin_probe::Mutex<Vec<u32>> = pengvin_probe::Mutex::new(Vec::new());
+static CAMERA_CODES: ICEBERG_probe::Mutex<Vec<u32>> = ICEBERG_probe::Mutex::new(Vec::new());
 /// A camera change in a vehicle under way: (when the view's button went down, steps done).
-static CAMERA_STEP: pengvin_probe::Mutex<Option<(std::time::Instant, u8)>> = pengvin_probe::Mutex::new(None);
+static CAMERA_STEP: ICEBERG_probe::Mutex<Option<(std::time::Instant, u8)>> = ICEBERG_probe::Mutex::new(None);
 /// The pad's d-pad down (the vehicle's HUD view, held).
 const DPAD_DOWN: u32 = 0x3002;
 /// The HUD view's CAMERA button (the pad's 0x3007 while the view is up).
 const VIEW_CAMERA: u32 = 0x3007;
 /// The HUD view's CAMERA button pressed for the camera key: (when, the button), let go 80 ms in.
-static VIEW_CAMERA_TAP: pengvin_probe::Mutex<Option<(std::time::Instant, u32)>> = pengvin_probe::Mutex::new(None);
+static VIEW_CAMERA_TAP: ICEBERG_probe::Mutex<Option<(std::time::Instant, u32)>> = ICEBERG_probe::Mutex::new(None);
 
 /// The loader has the title's view update ask [`take_view_step`] with its View query (a vehicle's
 /// camera change without the HUD view).
@@ -2883,8 +2883,8 @@ struct DeepPress {
     missed: bool,
 }
 
-static DEEP_HELD: pengvin_probe::Mutex<Vec<DeepPress>> = pengvin_probe::Mutex::new(Vec::new());
-static DEEP_CODES: pengvin_probe::Mutex<Vec<(u32, u32)>> = pengvin_probe::Mutex::new(Vec::new());
+static DEEP_HELD: ICEBERG_probe::Mutex<Vec<DeepPress>> = ICEBERG_probe::Mutex::new(Vec::new());
+static DEEP_CODES: ICEBERG_probe::Mutex<Vec<(u32, u32)>> = ICEBERG_probe::Mutex::new(Vec::new());
 
 fn deep_codes(vk: u32) -> Vec<u32> {
     DEEP_CODES
@@ -3156,11 +3156,11 @@ fn parse_key_binds_file(text: &str) -> Vec<(u32, Vec<u32>)> {
 }
 
 /// Each action that took its button's home key, with the key.
-static HOMED: pengvin_probe::Mutex<Vec<(u32, u32)>> = pengvin_probe::Mutex::new(Vec::new());
+static HOMED: ICEBERG_probe::Mutex<Vec<(u32, u32)>> = ICEBERG_probe::Mutex::new(Vec::new());
 
 /// Each pad button's home key (`PAD_SQUARE = F`): it drives every action whose first binding is
 /// that button and that the binds file gives no key, as the button would.
-static HOME_KEYS: pengvin_probe::Mutex<Vec<(u32, u32)>> = pengvin_probe::Mutex::new(Vec::new());
+static HOME_KEYS: ICEBERG_probe::Mutex<Vec<(u32, u32)>> = ICEBERG_probe::Mutex::new(Vec::new());
 
 /// The pad source a `PAD_…` name in the binds file stands for.
 fn pad_button(name: &str) -> Option<u32> {
@@ -3215,7 +3215,7 @@ fn home_key(homes: &[(u32, u32)], button: u32, keyless: bool) -> Option<u32> {
     homes.iter().find(|h| h.0 == button).map(|h| h.1)
 }
 
-static BY_ACTION: pengvin_probe::Mutex<Vec<(u32, Vec<u32>)>> = pengvin_probe::Mutex::new(Vec::new());
+static BY_ACTION: ICEBERG_probe::Mutex<Vec<(u32, Vec<u32>)>> = ICEBERG_probe::Mutex::new(Vec::new());
 
 fn binding_records(deep: &[(u32, Vec<u32>)]) -> Vec<(u32, u32, u32)> {
     let by_action = BY_ACTION.lock().unwrap_or_else(|p| p.into_inner());
@@ -3418,7 +3418,7 @@ const PROMPT_GONE_MS: u64 = 250;
 /// Each key cap a live icon showed: (cap, the picture it was made with, when, `rotate_ms`). The
 /// picture is the key's own cap, or a pad button's picture shown as that key (a prompt of an action
 /// with no key, showing the key of another action on its button).
-static SHOWN: pengvin_probe::Mutex<Vec<(i32, u32, u64)>> = pengvin_probe::Mutex::new(Vec::new());
+static SHOWN: ICEBERG_probe::Mutex<Vec<(i32, u32, u64)>> = ICEBERG_probe::Mutex::new(Vec::new());
 /// The pause actions: a prompt for one of them is Esc's pause, not something to give way to.
 const PAUSES: [u32; 4] = [
     joaat("INPUT_FRONTEND_PAUSE"),
@@ -3521,7 +3521,7 @@ fn usable_prompt_showing(vk: u32) -> bool {
     prompt_showing(vk).is_some_and(|p| p.usable)
 }
 /// R3's home key taken by [`sight_key`]: (the key, whether it holds the pad's R3).
-static SIGHT_TAKEN: pengvin_probe::Mutex<Option<(u32, bool)>> = pengvin_probe::Mutex::new(None);
+static SIGHT_TAKEN: ICEBERG_probe::Mutex<Option<(u32, bool)>> = ICEBERG_probe::Mutex::new(None);
 
 /// Whether a prompt on screen is for one of `ids`, whatever key it shows.
 fn prompt_for_any(ids: &[u32]) -> bool {
@@ -3552,7 +3552,7 @@ fn prompt_for_any(ids: &[u32]) -> bool {
 }
 
 /// The key of a menu's right stick click (INPUT_GAME_MENU_RS's, C) taken by [`menu_rs_key`].
-static MENU_RS_TAKEN: pengvin_probe::Mutex<Option<u32>> = pengvin_probe::Mutex::new(None);
+static MENU_RS_TAKEN: ICEBERG_probe::Mutex<Option<u32>> = ICEBERG_probe::Mutex::new(None);
 
 /// A press or release of the menus' RS key (C) while a menu's back prompt is on screen and none of
 /// the key's own actions is on: the key holds the pad's R3, as R3's home key (V) did there before
@@ -3925,7 +3925,7 @@ fn prompt_button(me: &Relay, key: u32, kind: u32) {
 }
 
 /// The binds' `Key^` lines: (key, action). See [`button_key`].
-static BUTTON_KEYS: pengvin_probe::Mutex<Vec<(u32, u32)>> = pengvin_probe::Mutex::new(Vec::new());
+static BUTTON_KEYS: ICEBERG_probe::Mutex<Vec<(u32, u32)>> = ICEBERG_probe::Mutex::new(Vec::new());
 /// Marks a key's entry in [`HELD`] for a `Key^` line's button, apart from its own sources.
 const BUTTON_MARK: u32 = 0x2000_0000;
 /// A `Key^` key held this long is a hold: from then it holds its action's pad button.
@@ -3951,7 +3951,7 @@ impl ButtonKey {
     }
 }
 
-static BUTTON_STATE: pengvin_probe::Mutex<Vec<ButtonKey>> = pengvin_probe::Mutex::new(Vec::new());
+static BUTTON_STATE: ICEBERG_probe::Mutex<Vec<ButtonKey>> = ICEBERG_probe::Mutex::new(Vec::new());
 
 /// The pad button a press of `key` waits on for its `Key^` lines: the button of the first such
 /// action that is on (out of menus, and not for a key with conditional lines).
@@ -3979,7 +3979,7 @@ fn button_for(base: usize, key: u32) -> Option<u32> {
 }
 
 /// The binds' `Key@` lines: (key, action). See [`direct_key`].
-static DIRECT_KEYS: pengvin_probe::Mutex<Vec<(u32, u32)>> = pengvin_probe::Mutex::new(Vec::new());
+static DIRECT_KEYS: ICEBERG_probe::Mutex<Vec<(u32, u32)>> = ICEBERG_probe::Mutex::new(Vec::new());
 /// Marks a `Key@` key's entry in [`HELD`], apart from its own sources and a `Key^` button. That
 /// entry is the only record of the press [`direct_key`] took, so whatever lets [`HELD`] go (a menu,
 /// lost focus: [`release_all_held`]) also ends the `Key@` hold, and the next press presses again.
@@ -4170,7 +4170,7 @@ enum PanelLatch {
     Closing { key: u32, by: u32 },
 }
 
-static PANEL: pengvin_probe::Mutex<PanelLatch> = pengvin_probe::Mutex::new(PanelLatch::Idle);
+static PANEL: ICEBERG_probe::Mutex<PanelLatch> = ICEBERG_probe::Mutex::new(PanelLatch::Idle);
 
 fn panel_key(key: u32) -> bool {
     KEY_MAP
@@ -4235,7 +4235,7 @@ fn panel_latch(me: &Relay, key: u32, kind: u32) -> bool {
     let is_panel = kind == 7 && matches!(*panel, PanelLatch::Idle) && panel_key(key);
     // Only latch creation and the panel key's own release need a focus check.
     let needs_focus = is_panel || (kind == 11 && matches!(*panel, PanelLatch::Down { key: k, .. } if k == key));
-    let focused = !needs_focus || pengvin_win32::window::focused();
+    let focused = !needs_focus || ICEBERG_win32::window::focused();
     let (next, taken, close) = panel.step(key, kind, std::time::Instant::now(), is_panel, IN_MENU.load(Ordering::Relaxed), focused);
     if matches!(next, PanelLatch::Open { .. }) && !matches!(*panel, PanelLatch::Open { .. }) {
         tracing::info!(target: "keyboard_events", key = format_args!("{key:#x}"), "character panel: its key tapped, the panel stays open");
@@ -4256,7 +4256,7 @@ fn panel_poll() {
     let Some((object, handler)) = *RELAY_TARGET.lock().unwrap_or_else(|p| p.into_inner()) else {
         return;
     };
-    if let Some(key) = panel.poll(IN_MENU.load(Ordering::Relaxed), pengvin_win32::window::focused()) {
+    if let Some(key) = panel.poll(IN_MENU.load(Ordering::Relaxed), ICEBERG_win32::window::focused()) {
         panel_close(key, |source, kind, value| send_pad_event_now(object, handler, source, kind, value));
     }
 }
@@ -4399,10 +4399,10 @@ fn partial_trigger(me: &Relay, key: u32, kind: u32) -> bool {
 
 /// Keys pressed in a menu list that went their native line's menu half instead of their deep binds
 /// ([`menu_native_key`]), so their release goes the same way.
-static MENU_NATIVE: pengvin_probe::Mutex<Vec<u32>> = pengvin_probe::Mutex::new(Vec::new());
+static MENU_NATIVE: ICEBERG_probe::Mutex<Vec<u32>> = ICEBERG_probe::Mutex::new(Vec::new());
 
 /// Whether a deep-bound key goes its native line's menu half, as the arrows do: in a menu list
-/// (`in_list`: not the map, the weapon wheel or the PengVIn settings) while none of the actions
+/// (`in_list`: not the map, the weapon wheel or the ICEBERG settings) while none of the actions
 /// the binds give it is on, but those of that menu half, and no prompt shows it. A key's deep
 /// binds send its own sources, which reach only the actions they are for, and menu lists read the
 /// pad's buttons: the wheel (its binds' INPUT_FRONTEND_UP among them) left Help's list still, and
@@ -4526,7 +4526,7 @@ fn cond_active(base: usize, id: u32) -> bool {
     action_active(find_action(base, id, &mut c))
 }
 
-static DEEP_CONDS: pengvin_probe::Mutex<Vec<(u32, u32, [u64; 4])>> = pengvin_probe::Mutex::new(Vec::new());
+static DEEP_CONDS: ICEBERG_probe::Mutex<Vec<(u32, u32, [u64; 4])>> = ICEBERG_probe::Mutex::new(Vec::new());
 /// A condition id with this bit: the action must be active (an `if`), not inactive. Above the
 /// 32-bit name hash (inside it, a name whose hash had the top bit, `RICO_LEGEND_OPEN`, was an
 /// `if` both ways, and its `unless` and `if` keys were one).
@@ -4535,7 +4535,7 @@ const EXCLUSIVE_MARK: u64 = 1 << 33;
 const PROMPT_CONDITION_MARK: u64 = 1 << 34;
 /// "shown A": a prompt on screen is for action A, whatever key it shows.
 const SHOWN_CONDITION_MARK: u64 = 1 << 35;
-static DEEP_COND_HELD: pengvin_probe::Mutex<Vec<u32>> = pengvin_probe::Mutex::new(Vec::new());
+static DEEP_COND_HELD: ICEBERG_probe::Mutex<Vec<u32>> = ICEBERG_probe::Mutex::new(Vec::new());
 
 /// The source map slot of `code` (its 0x78 bytes start at the code), for `dev.rico.listen`.
 fn source_slot(base: usize, code: u32) -> Option<usize> {
@@ -5234,7 +5234,7 @@ fn has_record(base: usize, code: u32) -> bool {
 /// The image at `base` is mapped and none of its code has run yet.
 /// Debugging the deep-binds crash: the bindings changed, watched from another thread so the
 /// log says when one of them, or the 0x60 bytes on either side, changes its first word.
-static WATCHED: pengvin_probe::Mutex<Vec<(usize, [u64; 36])>> = pengvin_probe::Mutex::new(Vec::new());
+static WATCHED: ICEBERG_probe::Mutex<Vec<(usize, [u64; 36])>> = ICEBERG_probe::Mutex::new(Vec::new());
 
 fn snapshot(at: usize) -> [u64; 36] {
     // SAFETY: heap memory around a live binding of the title, read only (debug).
@@ -5250,7 +5250,7 @@ fn watch_entry(action: usize, entry: usize, desc: usize) {
     w.push((entry, snap));
     drop(w);
     if first {
-        let _ = pengvin_linux::thread::spawn(pengvin_linux::thread::Class::Background, "deep watch", 0, || {
+        let _ = ICEBERG_linux::thread::spawn(ICEBERG_linux::thread::Class::Background, "deep watch", 0, || {
             let start = std::time::Instant::now();
             while start.elapsed() < std::time::Duration::from_secs(20) {
                 let mut w = WATCHED.lock().unwrap_or_else(|p| p.into_inner());
@@ -5318,7 +5318,7 @@ unsafe fn add_own_binding(
             }
         }
         if cfg!(feature = "diagnostics") {
-            static SEEN: pengvin_probe::Mutex<Vec<u32>> = pengvin_probe::Mutex::new(Vec::new());
+            static SEEN: ICEBERG_probe::Mutex<Vec<u32>> = ICEBERG_probe::Mutex::new(Vec::new());
             let id = read32(action + 0x128);
             let mut seen = SEEN.lock().unwrap_or_else(|p| p.into_inner());
             if !seen.contains(&id) {
@@ -5377,7 +5377,7 @@ unsafe fn add_own_binding(
 /// An action fires only its **first** binding (seen in the title: INPUT_ATTACK
 /// fires RT with the pad's binding first and left click with the key's first, never both). So the
 static PAD_FIRST: AtomicBool = AtomicBool::new(false);
-static REORDER: pengvin_probe::Mutex<()> = pengvin_probe::Mutex::new(());
+static REORDER: ICEBERG_probe::Mutex<()> = ICEBERG_probe::Mutex::new(());
 
 pub fn pad_first() -> bool {
     !crate::enabled() || PAD_FIRST.load(Ordering::Relaxed)
@@ -5695,7 +5695,7 @@ unsafe fn hook_activation(base: usize) {
     };
     let mut code = ACTIVATE_PROLOGUE.to_vec();
     code.extend(jump(at + ACTIVATE_PROLOGUE.len()));
-    let Ok(trampoline) = pengvin_linux::mem::code(&code) else {
+    let Ok(trampoline) = ICEBERG_linux::mem::code(&code) else {
         return;
     };
     TRAMPOLINE.store(trampoline.as_ptr() as usize, Ordering::Relaxed);
@@ -5703,7 +5703,7 @@ unsafe fn hook_activation(base: usize) {
     let mut patch = [0x90u8; 19];
     patch[..14].copy_from_slice(&jump(activate as unsafe extern "win64" fn(usize) as usize));
     // SAFETY: the title's function head (checked above), made writable for the write and put back.
-    if unsafe { pengvin_linux::mem::patch(at, patch.len(), |bytes| bytes.copy_from_slice(&patch)) }.is_err() {
+    if unsafe { ICEBERG_linux::mem::patch(at, patch.len(), |bytes| bytes.copy_from_slice(&patch)) }.is_err() {
         return;
     }
     tracing::info!(target: "keyboard_events", binds = BINDS.get().map_or(0, Vec::len), "keyboard bindings go in at each action activation");
@@ -5756,8 +5756,8 @@ pub fn start(base: usize) {
     let _ = NEGATED.set(
         negated_axes(NATIVE_KEYS).into_iter().map(|(vk, id)| (swapped(rekeyed(vk, moves), toggle, partial), id)).collect(),
     );
-    let _ = pengvin_linux::thread::spawn(
-        pengvin_linux::thread::Class::Io,
+    let _ = ICEBERG_linux::thread::spawn(
+        ICEBERG_linux::thread::Class::Io,
         "menu watch",
         0,
         move || watch_menus(base),
@@ -5790,7 +5790,7 @@ pub fn start(base: usize) {
         }
     }
     listen::start(base);
-    let spawned = pengvin_linux::thread::spawn(pengvin_linux::thread::Class::Background, "keyboard events", 0, move || {
+    let spawned = ICEBERG_linux::thread::spawn(ICEBERG_linux::thread::Class::Background, "keyboard events", 0, move || {
         let read = |at: usize| -> usize {
             // SAFETY: pointer-sized words of the mapped image or of title objects it points at.
             unsafe { std::ptr::read_volatile(at as *const usize) }
@@ -6111,10 +6111,10 @@ mod tests {
     /// gave a TEB, not on the watch's own (#1823), and lets the keys go.
     #[test]
     fn a_release_into_a_menu_runs_on_a_thread_with_a_teb() {
-        static STARTED: pengvin_probe::Mutex<Vec<std::thread::ThreadId>> =
-            pengvin_probe::Mutex::new(Vec::new());
-        static HANDLED: pengvin_probe::Mutex<Vec<(std::thread::ThreadId, u32, u32)>> =
-            pengvin_probe::Mutex::new(Vec::new());
+        static STARTED: ICEBERG_probe::Mutex<Vec<std::thread::ThreadId>> =
+            ICEBERG_probe::Mutex::new(Vec::new());
+        static HANDLED: ICEBERG_probe::Mutex<Vec<(std::thread::ThreadId, u32, u32)>> =
+            ICEBERG_probe::Mutex::new(Vec::new());
         fn on_start(_tid: u32, _low: usize, _high: usize) {
             STARTED.lock().unwrap().push(std::thread::current().id());
         }
@@ -6127,7 +6127,7 @@ mod tests {
                 .unwrap()
                 .push((std::thread::current().id(), e.source, e.kind));
         }
-        use pengvin_win32::thread::{ThreadHooks, register_thread_hooks};
+        use ICEBERG_win32::thread::{ThreadHooks, register_thread_hooks};
         register_thread_hooks(Some(ThreadHooks {
             on_thread_start: on_start,
             on_thread_exit: on_exit,

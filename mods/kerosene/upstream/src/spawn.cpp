@@ -31,7 +31,7 @@ constexpr int kMaxFrames = 300;
 constexpr int kGiveFrames = 90;  // an item give reports back within a few frames
 
 uint64_t g_imgLo = 0, g_imgHi = 0;
-int g_slot = 0;  // use the interpreter TLS pointer supplied by PengVIn
+int g_slot = 0;  // use the interpreter TLS pointer supplied by ICEBERG
 
 bool readable(uint64_t p, size_t n) {
     if (p < 0x10000 || p + n < p) return false;
