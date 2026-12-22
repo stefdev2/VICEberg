@@ -1,4 +1,4 @@
-//! Card grab via PengVIn ABI v1.1 `host.gpu_ext().card_grab_*`.
+//! Card grab via VICEberg ABI v1.1 `host.gpu_ext().card_grab_*`.
 
 use std::sync::Mutex;
 

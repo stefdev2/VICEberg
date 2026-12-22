@@ -1,8 +1,8 @@
-//! Pads: PengVIn's GameInput state as the XInput layout of ViceHook's `getPadState`, the
+//! Pads: VICEberg's GameInput state as the XInput layout of ViceHook's `getPadState`, the
 //! pad's buttons as `VK_GAMEPAD_*` keys, and what a plugin takes from the title.
-use pengvin_mod::input::{Pad, PadVendor};
+use VICEberg_mod::input::{Pad, PadVendor};
 
-/// GameInput button bits, as PengVIn reports them.
+/// GameInput button bits, as VICEberg reports them.
 pub mod gi {
     pub const MENU: u32 = 0x1;
     pub const VIEW: u32 = 0x2;

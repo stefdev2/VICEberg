@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // vhshim, C++ half: the Win32 calls a ViceHook plugin's Linux build makes (compat/include/
 // windows.h), on Linux and on the session. Files, clocks and memory are the process's own;
-// the window is a model of the title's window: PengVIn draws the plugin's overlay itself.
-// Files, clocks, the window model and VirtualQuery follow the old PengVIn Mods runtime's
-// platform.cpp (PengVIn-Kerosene native/src); its glib and curl uses are gone.
+// the window is a model of the title's window: VICEberg draws the plugin's overlay itself.
+// Files, clocks, the window model and VirtualQuery follow the old VICEberg Mods runtime's
+// platform.cpp (VICEberg-Kerosene native/src); its glib and curl uses are gone.
 //
 // Paths: a plugin writes Windows paths; '\' becomes '/'. The plugin's own module file is
-// reported beside its PengVIn data folder (`<folder>/.data/<Name>.so` for the data folder
+// reported beside its VICEberg data folder (`<folder>/.data/<Name>.so` for the data folder
 // `<folder>/.data/<Name>`), so a plugin that keeps its files in "<module dir>\<Name>\" keeps
-// them in the folder PengVIn gives the mod.
+// them in the folder VICEberg gives the mod.
 #include <windows.h>
 #include <main.h>
 #include <vhshim.h>
@@ -152,7 +152,7 @@ bool bounds(uintptr_t a, uintptr_t &lo, uintptr_t &hi, unsigned &flags) {
 
 // What GetProcAddress finds in "ViceHook.dll": the functions ViceHook added after 0.3.2,
 // which plugins look up instead of linking. requestPluginReload and setPerfLog are not there:
-// PengVIn reloads mods itself, and has no performance log for plugins.
+// VICEberg reloads mods itself, and has no performance log for plugins.
 struct Export {
     const char *name;
     void *function;
@@ -365,7 +365,7 @@ BOOL GetWindowRect(HWND w, RECT *r) {
 int GetClassNameW(HWND w, wchar_t *out, int n) {
     if (!out || !IsWindow(w) || n < 1)
         return 0;
-    wcsncpy(out, w == &plane ? L"ViceHookOverlay" : L"PengVIn", size_t(n - 1));
+    wcsncpy(out, w == &plane ? L"ViceHookOverlay" : L"VICEberg", size_t(n - 1));
     out[n - 1] = 0;
     return int(wcslen(out));
 }
@@ -396,8 +396,8 @@ LONG GetWindowLongW(HWND, int) {
 }
 
 // As the old runtime answered: one region per mapping, from its start; the gap below a
-// mapping is free. PengVIn reserves the title's address space with inaccessible mappings,
-// which read as committed PAGE_NOACCESS, and pages PengVIn watches for writes read as
+// mapping is free. VICEberg reserves the title's address space with inaccessible mappings,
+// which read as committed PAGE_NOACCESS, and pages VICEberg watches for writes read as
 // read-only until the title writes them.
 size_t VirtualQuery(const void *ptr, MEMORY_BASIC_INFORMATION *m, size_t n) {
     if (!m || n < sizeof(*m))

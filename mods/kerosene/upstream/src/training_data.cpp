@@ -58,9 +58,9 @@ bool ambiguous[2]{};
 uintptr_t scanOffset = 0;
 int missedPasses = 0;  // full searches in a row that didn't find a lead that's wanted: the pause between them grows
 double retryAt = 0;
-#if defined(_WIN32) || defined(PENGVIN_NATIVE)
+#if defined(_WIN32) || defined(VICEberg_NATIVE)
 bool copyBytes(uintptr_t p, void *dest, size_t n) {
-#ifdef PENGVIN_NATIVE
+#ifdef VICEberg_NATIVE
     PV_TRY {
         std::memcpy(dest, reinterpret_cast<const void *>(p), n);
         return true;
@@ -212,7 +212,7 @@ void syncRewards(int who, Skill skill, int from, int to) {
               skill == Strength ? "max health" : "max stamina", old, target, steps);
 }
 bool replaceBytes(uintptr_t field, const void *before, const void *after, size_t size) {
-#if defined(PENGVIN_NATIVE)
+#if defined(VICEberg_NATIVE)
     if (!arena.contains(field, size) || size > sizeof(Value)) return false;
     PV_TRY {
         auto *dest = reinterpret_cast<void *>(field);
@@ -276,7 +276,7 @@ unsigned ready(double now, unsigned wanted) {
             forgetLocation();
             return 0;
         }
-#if !defined(_WIN32) && !defined(PENGVIN_NATIVE)
+#if !defined(_WIN32) && !defined(VICEberg_NATIVE)
         testScanned += bytes;
 #endif
         for (size_t i = 0; i < bytes / sizeof(uintptr_t); ++i)
@@ -357,7 +357,7 @@ bool fitness(int who, Fitness &out) {
     out = {get(kAttrMaxHealth), get(kAttrMaxStamina), get(kAttrMuscle), get(kAttrWeight)};
     return out.maxHealth >= 0 || out.maxStamina >= 0 || out.muscle >= 0 || out.weight >= 0;
 }
-#if !defined(_WIN32) && !defined(PENGVIN_NATIVE)
+#if !defined(_WIN32) && !defined(VICEberg_NATIVE)
 size_t testScannedBytes() { return testScanned; }
 void setTestArena(void *data, size_t length, uintptr_t mapType) {
     forgetLocation();

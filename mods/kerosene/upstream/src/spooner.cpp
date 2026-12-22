@@ -196,7 +196,7 @@ bool button(int vk) {
     }
     return isDown;
 }
-#elif defined(PENGVIN_NATIVE)
+#elif defined(VICEberg_NATIVE)
 bool attach(HWND w) { return w != nullptr; }
 void detach() { pv_capture_mouse(0); }
 bool button(int vk) { return gameFocused() && pv_mouse_down(vk); }
@@ -205,7 +205,7 @@ bool attach(HWND) { return false; }
 void detach() {}
 bool button(int) { return false; }
 #endif
-#ifdef PENGVIN_NATIVE
+#ifdef VICEberg_NATIVE
 void take(bool on) { pv_capture_mouse(on); }
 int takeWheel() { return pv_take_wheel(); }
 #else
@@ -703,7 +703,7 @@ uint32_t cameraType() {
 
 // The game's own window (for the wheel), not ViceHook's overlay: a see-through window the same size that never gets
 // clicks. The window you play in has the focus (you just pressed the Spooner key in it).
-#ifdef PENGVIN_NATIVE
+#ifdef VICEberg_NATIVE
 HWND gameWindow() { return GetForegroundWindow(); }
 #else
 bool overlayLike(HWND w) {

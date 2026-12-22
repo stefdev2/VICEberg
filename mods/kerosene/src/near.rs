@@ -1,6 +1,6 @@
-//! Memory near the title image. PengVIn holds the whole address space around the title for
+//! Memory near the title image. VICEberg holds the whole address space around the title for
 //! its own allocator, and its `alloc_near_stub` seals one read-execute page; a stub that
-//! keeps data in the page after its code needs two. The title's own `VirtualAlloc` (PengVIn's,
+//! keeps data in the page after its code needs two. The title's own `VirtualAlloc` (VICEberg's,
 //! bound in the title's import table) reserves them through that same allocator.
 use std::ops::Range;
 

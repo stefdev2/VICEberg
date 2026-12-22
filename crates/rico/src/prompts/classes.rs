@@ -1,6 +1,6 @@
 //! The title's `getDefinition` native (+0x58f2af0, Series 1.0.2.1) passes the name to a lookup (+0x58f2b90: `(domain, vm, result, text, length)`), wrapped here.
 
-use pengvin_probe::Mutex;
+use VICEberg_probe::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 /// The lookup by name and its first 14 bytes (`push rsi; push rdi; push rbx; sub rsp, 0x60;

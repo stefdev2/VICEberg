@@ -53,7 +53,7 @@
 #include <map>
 #include <set>
 
-#if defined(PENGVIN_NATIVE)
+#if defined(VICEberg_NATIVE)
 #include <cstdlib>
 #include <emmintrin.h>
 #endif
@@ -329,7 +329,7 @@ std::string g_why;             // why the body controls can't run ("" when they 
 std::string g_poseWhy;         // why face / fit / bounce / standing can't run
 int g_state = 0;               // 0 not checked, 1 usable, -1 not usable
 
-#if defined(PENGVIN_NATIVE)
+#if defined(VICEberg_NATIVE)
 constexpr uint32_t kImageSize = 0x0B06D000u;
 constexpr uint32_t kEntityFromId = 0x04D9FA40, kSetParam = 0x04F95310;
 constexpr uint32_t kBoneIndex = 0x000746E0, kSkelUpdate = 0x04DA4DB0, kSkelPose = 0x04DA5740;
@@ -1426,7 +1426,7 @@ void wanted(const Shape& sh, const std::vector<std::pair<uint32_t, bool>>& prese
     }
 }
 
-#if defined(PENGVIN_NATIVE)
+#if defined(VICEberg_NATIVE)
 std::vector<Dof> g_dofs;
 uint64_t pedObject() { return metaped::pedObject(game::me()); }
 
@@ -1590,7 +1590,7 @@ void applyPose(uintptr_t ped, const Shape& sh, double now, bool changed) {
 //  Public
 // ============================================================================================
 bool supported(std::string* why) {
-#if defined(PENGVIN_NATIVE)
+#if defined(VICEberg_NATIVE)
     const bool ok = check();
     if (!ok && why) *why = g_why;
     return ok;
@@ -1611,7 +1611,7 @@ void tick(double now) {
         g_dirtySave = false;
         save();
     }
-#if defined(PENGVIN_NATIVE)
+#if defined(VICEberg_NATIVE)
     if (!check()) return;
     if (g_coreFault.load()) {
         static bool told = false;
@@ -1713,7 +1713,7 @@ void tick(double now) {
 }
 
 void off() {
-#if defined(PENGVIN_NATIVE)
+#if defined(VICEberg_NATIVE)
     if (g_state > 0 && g_ped && g_pedWho >= 0) {
         if (const uintptr_t store = storeOf(g_ped))
             for (const auto& w : g_written) {
@@ -1739,7 +1739,7 @@ void off() {
 }
 
 void shutdown(bool processExit) {
-#if defined(PENGVIN_NATIVE)
+#if defined(VICEberg_NATIVE)
     // DllMain: no game calls. The stubs stay (they're never freed); only our callbacks go, once no thread is inside
     // them. When the whole game is exiting its other threads are gone already: nothing to wait for.
     g_face.live.store(nullptr);
@@ -1757,7 +1757,7 @@ void shutdown(bool processExit) {
 // ============================================================================================
 namespace {
 void refreshWho() {
-#if defined(PENGVIN_NATIVE)
+#if defined(VICEberg_NATIVE)
     if (check()) g_who = playedWho();
 #else
     g_who = g_simOn ? g_simWho : -1;
@@ -1800,7 +1800,7 @@ void setAll(Shape& s, int kind, float v) {
 // The body controls the character's body has (a man's body has no breast controls, say).
 std::set<uint32_t> presentControls() {
     std::set<uint32_t> out;
-#if defined(PENGVIN_NATIVE)
+#if defined(VICEberg_NATIVE)
     if (!check() || g_coreFault.load()) return out;
     if (const uintptr_t store = storeOf(uintptr_t(pedObject()))) {
         dofsOf(store, g_dofs);

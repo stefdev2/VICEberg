@@ -1,7 +1,7 @@
-//! Example native Linux mod for PengVIn (ABI v1).
+//! Example native Linux mod for VICEberg (ABI v1).
 //!
 //! Demonstrates:
-//! - Exporting `pengvin_mod_entry` via [`pengvin_mod::declare_mod!`]
+//! - Exporting `VICEberg_mod_entry` via [`VICEberg_mod::declare_mod!`]
 //! - Registering typed settings (`bool`, `float`, `choice`, `button`) shown in the Mod Menu
 //! - Registering a host-managed hotkey action (`Ctrl+F7`) with toast feedback
 //! - Tracking `player_ready` and frame counts on the script tick thread
@@ -10,11 +10,11 @@
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 
-use pengvin_mod::actions::{ActionId, KeyChord};
-use pengvin_mod::config::ConfigId;
-use pengvin_mod::input::{MOD_CTRL, VK_F7};
-use pengvin_mod::overlay::Overlay;
-use pengvin_mod::{Host, LogLevel, NativeMod, declare_mod};
+use VICEberg_mod::actions::{ActionId, KeyChord};
+use VICEberg_mod::config::ConfigId;
+use VICEberg_mod::input::{MOD_CTRL, VK_F7};
+use VICEberg_mod::overlay::Overlay;
+use VICEberg_mod::{Host, LogLevel, NativeMod, declare_mod};
 
 const CORNERS: &[&str] = &["Top Left", "Top Right", "Bottom Left", "Bottom Right"];
 

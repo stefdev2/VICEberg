@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Kerosene as a PengVIn mod (ABI v1), on vhshim.
+// Kerosene as a VICEberg mod (ABI v1), on vhshim.
 //
 // Kerosene (MIT, ACDevkit) is compiled from its sources in upstream/. This file is the C++
-// side of the port: the `.pengvin.mod` metadata, the start the Rust export pengvin_mod_entry
+// side of the port: the `.VICEberg.mod` metadata, the start the Rust export VICEberg_mod_entry
 // (src/lib.rs) calls, and the SDK's three spawn functions, which ViceHook implemented and
 // Kerosene's own spawn code provides here.
 #include "kerosene.h"
@@ -12,11 +12,11 @@
 #include <cstddef>
 #include <string>
 
-extern "C" int pengvin_mod_load_v1(void *module);
-extern "C" void pengvin_mod_unload_v1(void *module);
+extern "C" int VICEberg_mod_load_v1(void *module);
+extern "C" void VICEberg_mod_unload_v1(void *module);
 
 namespace {
-// Read by PengVIn's launcher without loading the library: JSON, name up to 64 characters,
+// Read by VICEberg's launcher without loading the library: JSON, name up to 64 characters,
 // author 64, version 32, description 320, no control characters.
 constexpr char kJson[] =
     "{\"name\":\"Kerosene\",\"author\":\"ACDevkit\",\"version\":\"" KEROSENE_VERSION_STRING
@@ -30,17 +30,17 @@ constexpr Metadata metadata() {
         m.bytes[i] = kJson[i];
     return m;
 }
-__attribute__((used, retain, section(".pengvin.mod"))) const Metadata kMetadata = metadata();
+__attribute__((used, retain, section(".VICEberg.mod"))) const Metadata kMetadata = metadata();
 
 // The HMODULE Kerosene sees as its own (g_module): GetModuleFileNameW answers for it.
 char g_self;
 
 int load(void *module) {
-    return pengvin_mod_load_v1(module);
+    return VICEberg_mod_load_v1(module);
 }
 
 void unload(void *module) {
-    pengvin_mod_unload_v1(module);
+    VICEberg_mod_unload_v1(module);
 }
 }  // namespace
 

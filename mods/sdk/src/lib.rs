@@ -1,5 +1,5 @@
-//! The pengvin-mod tool: C++ projects that build into native mods the mod host starts
-//! (`pengvin_mod_entry`, ABI v1, see `crates/pengvin-mod`).
+//! The VICEberg-mod tool: C++ projects that build into native mods the mod host starts
+//! (`VICEberg_mod_entry`, ABI v1, see `crates/VICEberg-mod`).
 //!
 //! A project is a folder named after the mod, with no manifest:
 //! - `src/`: every `.cpp`, `.cc` and `.cxx` file under it is compiled; `src/` and
@@ -8,7 +8,7 @@
 //! - `build/<name>.so`: the library. `build/include/` holds the headers it was built with.
 //!
 //! The host loads `<name>.so` placed loose in the mods folder as the mod `<name>`, with
-//! `<name>.ini` beside it, its log in `.pengvin/logs/<name>.log` and `.pengvin/data/<name>/` as
+//! `<name>.ini` beside it, its log in `.VICEberg/logs/<name>.log` and `.VICEberg/data/<name>/` as
 //! its data folder, so the folder name is the mod's name.
 
 use std::ffi::OsString;
@@ -22,17 +22,17 @@ use object::elf;
 use object::read::elf::ElfFile64;
 use object::{Architecture, LittleEndian, Object, ObjectKind, ObjectSymbol};
 
-/// The C view of the mod ABI, checked against the Rust types in `crates/pengvin-mod`.
-pub const HEADER: &str = include_str!("../../../crates/pengvin-mod/include/pengvin_mod.h");
-/// The C++ helpers and the `PENGVIN_SCRIPT` / `PENGVIN_TICK` entry points.
-pub const HELPERS: &str = include_str!("../include/pengvin_mod.hpp");
+/// The C view of the mod ABI, checked against the Rust types in `crates/VICEberg-mod`.
+pub const HEADER: &str = include_str!("../../../crates/VICEberg-mod/include/VICEberg_mod.h");
+/// The C++ helpers and the `VICEberg_SCRIPT` / `VICEberg_TICK` entry points.
+pub const HELPERS: &str = include_str!("../include/VICEberg_mod.hpp");
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, clap::ValueEnum)]
 pub enum Kind {
-    /// A loop on the script thread that yields with `pengvin::wait` (`PENGVIN_SCRIPT`).
+    /// A loop on the script thread that yields with `VICEberg::wait` (`VICEberg_SCRIPT`).
     Script,
     /// A function called on the script thread every given number of milliseconds
-    /// (`PENGVIN_TICK`).
+    /// (`VICEberg_TICK`).
     Tick,
 }
 
@@ -67,7 +67,7 @@ impl fmt::Display for Hint {
 const RULES: &[(&[&str], &str)] = &[
     (
         &["DllMain", "DLL_PROCESS_ATTACH", "DLL_PROCESS_DETACH"],
-        "The host calls pengvin_mod_entry instead: start from PENGVIN_SCRIPT or PENGVIN_TICK. \
+        "The host calls VICEberg_mod_entry instead: start from VICEberg_SCRIPT or VICEberg_TICK. \
          A mod is never unloaded.",
     ),
     (
@@ -76,11 +76,11 @@ const RULES: &[(&[&str], &str)] = &[
             "scriptRegisterAdditionalThread",
             "scriptUnregister",
         ],
-        "PENGVIN_SCRIPT starts the entry as a script on the script thread.",
+        "VICEberg_SCRIPT starts the entry as a script on the script thread.",
     ),
     (
         &["WAIT", "Sleep"],
-        "In a script, yield with pengvin::wait(ms).",
+        "In a script, yield with VICEberg::wait(ms).",
     ),
     (
         &["CreateThread", "_beginthreadex", "TerminateThread"],
@@ -89,8 +89,8 @@ const RULES: &[(&[&str], &str)] = &[
     ),
     (
         &["nativeInit", "nativePush64", "nativeCall", "nativeExists"],
-        "Look natives up with pengvin::native(\"NAMESPACE::NAME\") and call them with \
-         pengvin::invoke from a script or the tick function.",
+        "Look natives up with VICEberg::native(\"NAMESPACE::NAME\") and call them with \
+         VICEberg::invoke from a script or the tick function.",
     ),
     (
         &[
@@ -100,8 +100,8 @@ const RULES: &[(&[&str], &str)] = &[
             "createTexture",
             "showNotification",
         ],
-        "Draw with pengvin::rect and pengvin::text on every frame and toast with \
-         pengvin::notify; images go through an overlay callback of your own pengvin_mod_entry.",
+        "Draw with VICEberg::rect and VICEberg::text on every frame and toast with \
+         VICEberg::notify; images go through an overlay callback of your own VICEberg_mod_entry.",
     ),
     (
         &[
@@ -114,12 +114,12 @@ const RULES: &[(&[&str], &str)] = &[
             "SetWindowLongPtr*",
             "SetWindowsHookEx*",
         ],
-        "Poll keys and pads with pengvin::host->input (is_key_down, pad_state), or register \
-         actions or on_key in your own pengvin_mod_entry.",
+        "Poll keys and pads with VICEberg::host->input (is_key_down, pad_state), or register \
+         actions or on_key in your own VICEberg_mod_entry.",
     ),
     (
         &["Direct3D*", "D3D*", "IDXGISwapChain", "ImGui"],
-        "The title's swap chain is out of reach: draw with pengvin::rect and pengvin::text or \
+        "The title's swap chain is out of reach: draw with VICEberg::rect and VICEberg::text or \
          an overlay callback.",
     ),
     (
@@ -136,7 +136,7 @@ const RULES: &[(&[&str], &str)] = &[
             "__asm",
         ],
         "Review by hand: stage patches and hooks through host->hooks in your own \
-         pengvin_mod_entry, read and write title memory with pengvin::host->memory.",
+         VICEberg_mod_entry, read and write title memory with VICEberg::host->memory.",
     ),
     (
         &[
@@ -145,13 +145,13 @@ const RULES: &[(&[&str], &str)] = &[
             "SHGetFolderPath*",
             "SHGetKnownFolderPath",
         ],
-        "Read settings from pengvin::ini_path, the ini beside the library, and keep files \
-         under pengvin::host->data_dir.",
+        "Read settings from VICEberg::ini_path, the ini beside the library, and keep files \
+         under VICEberg::host->data_dir.",
     ),
     (
         &["__declspec", "__stdcall", "__cdecl", "__fastcall"],
         "Linux has one calling convention: drop it. Call a title function through \
-         pengvin::host->memory.call_win64.",
+         VICEberg::host->memory.call_win64.",
     ),
 ];
 
@@ -376,16 +376,16 @@ pub fn port(
 
     let main = match kind {
         Kind::Script => format!(
-            "// Starts the original's loop as a script. It must call pengvin::wait once per\n\
+            "// Starts the original's loop as a script. It must call VICEberg::wait once per\n\
              // iteration, where it called WAIT.\n\
-             #include <pengvin_mod.hpp>\n\nvoid {entry}();\n\nPENGVIN_SCRIPT({entry})\n"
+             #include <VICEberg_mod.hpp>\n\nvoid {entry}();\n\nVICEberg_SCRIPT({entry})\n"
         ),
         Kind::Tick => format!(
             "// Calls the original's {entry} on the script thread every {interval} ms \
              (0: every frame).\n\
-             #include <pengvin_mod.hpp>\n\nvoid {entry}();\n\n\
-             static uint32_t pengvin_port_tick() {{\n    {entry}();\n    return {interval};\n}}\n\n\
-             PENGVIN_TICK(pengvin_port_tick)\n"
+             #include <VICEberg_mod.hpp>\n\nvoid {entry}();\n\n\
+             static uint32_t VICEberg_port_tick() {{\n    {entry}();\n    return {interval};\n}}\n\n\
+             VICEberg_TICK(VICEberg_port_tick)\n"
         ),
     };
     let mut report = format!(
@@ -393,7 +393,7 @@ pub fn port(
          src/original/ holds copies of its sources. Every .cpp, .cc and .cxx file under src/ is\n\
          compiled: move what should not be built (Windows UI, tools, tests) to reference/.\n\
          src/main.cpp starts void {entry}(); keep it a global function the original defines.\n\
-         Build with: pengvin-mod build {}\n\n",
+         Build with: VICEberg-mod build {}\n\n",
         original.display(),
         project.display(),
     );
@@ -465,8 +465,8 @@ pub fn build(project: &Path, cxx: &str, flags: &[OsString]) -> Result<Built> {
     ensure!(!out.is_symlink(), "build/ must be a folder of the project");
     let include = out.join("include");
     fs::create_dir_all(&include)?;
-    fs::write(include.join("pengvin_mod.h"), HEADER)?;
-    fs::write(include.join("pengvin_mod.hpp"), HELPERS)?;
+    fs::write(include.join("VICEberg_mod.h"), HEADER)?;
+    fs::write(include.join("VICEberg_mod.hpp"), HELPERS)?;
 
     let library = out.join(format!("{name}.so"));
     let partial = out.join(format!(".{name}.so.partial"));
@@ -518,9 +518,9 @@ pub struct Built {
 /// The entry point a library offers the host.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Api {
-    /// `pengvin_mod_entry`, ABI v1. The host prefers it when a legacy entry is exported too.
+    /// `VICEberg_mod_entry`, ABI v1. The host prefers it when a legacy entry is exported too.
     Native,
-    /// `pengvin_mod_v2`, `pengvin_mod_v1` or `villain_wear_addon_v1` alone, started through the
+    /// `VICEberg_mod_v2`, `VICEberg_mod_v1` or `villain_wear_addon_v1` alone, started through the
     /// host's compatibility shim.
     Legacy(&'static str),
 }
@@ -533,7 +533,7 @@ pub enum Refusal {
     NotSharedObject,
     /// Exports no entry point the host knows.
     NoEntry,
-    /// Exports only `pengvin_mod_load_v1`, an entry the host no longer starts.
+    /// Exports only `VICEberg_mod_load_v1`, an entry the host no longer starts.
     OldEntry(&'static str),
     /// The entry point is exported but is not a function.
     EntryNotFunction(&'static str),
@@ -549,13 +549,13 @@ impl fmt::Display for Refusal {
             Refusal::NotSharedObject => write!(f, "not a Linux x86-64 shared library"),
             Refusal::NoEntry => write!(
                 f,
-                "does not export pengvin_mod_entry: use PENGVIN_SCRIPT or PENGVIN_TICK, or \
-                 define it with PENGVIN_MOD_EXPORT"
+                "does not export VICEberg_mod_entry: use VICEberg_SCRIPT or VICEberg_TICK, or \
+                 define it with VICEberg_MOD_EXPORT"
             ),
             Refusal::OldEntry(name) => write!(
                 f,
                 "exports only {name}, which the host no longer starts: rebuild it with \
-                 PENGVIN_SCRIPT or PENGVIN_TICK"
+                 VICEberg_SCRIPT or VICEberg_TICK"
             ),
             Refusal::EntryNotFunction(name) => write!(f, "{name} is exported but not a function"),
             Refusal::UniqueSymbols(names) => write!(
@@ -584,9 +584,9 @@ pub fn check(path: &Path) -> Result<Api, Refusal> {
             .find(|s| !s.is_undefined() && s.name() == Ok(name))
     };
     let api = [
-        ("pengvin_mod_entry", Api::Native),
-        ("pengvin_mod_v2", Api::Legacy("pengvin_mod_v2")),
-        ("pengvin_mod_v1", Api::Legacy("pengvin_mod_v1")),
+        ("VICEberg_mod_entry", Api::Native),
+        ("VICEberg_mod_v2", Api::Legacy("VICEberg_mod_v2")),
+        ("VICEberg_mod_v1", Api::Legacy("VICEberg_mod_v1")),
         (
             "villain_wear_addon_v1",
             Api::Legacy("villain_wear_addon_v1"),
@@ -595,7 +595,7 @@ pub fn check(path: &Path) -> Result<Api, Refusal> {
     .into_iter()
     .find_map(|(name, api)| exported(name).map(|symbol| (name, api, symbol)));
     let Some((name, api, symbol)) = api else {
-        let old = Some("pengvin_mod_load_v1").filter(|name| exported(name).is_some());
+        let old = Some("VICEberg_mod_load_v1").filter(|name| exported(name).is_some());
         return Err(old.map_or(Refusal::NoEntry, Refusal::OldEntry));
     };
     if symbol.elf_symbol().st_type() != elf::STT_FUNC {

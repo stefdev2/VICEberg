@@ -1,10 +1,10 @@
 //! Retained 2D draw buffer and jailed texture registry for Kerosene's script-tick drawing
-//! (`drawRect`, `drawText`, `createTexture`, `drawImage`), replayed onto `pengvin_mod::overlay::Overlay`
+//! (`drawRect`, `drawText`, `createTexture`, `drawImage`), replayed onto `VICEberg_mod::overlay::Overlay`
 //! during `ModCallbacks::overlay`.
 //!
 //! Coordinates follow Kerosene's normalized `[0.0, 1.0]` viewport units and colors unpack as
-//! `0xRRGGBBAA`, matching PengVIn's legacy `draw2d` contract.
-use pengvin_mod::overlay::Overlay;
+//! `0xRRGGBBAA`, matching VICEberg's legacy `draw2d` contract.
+use VICEberg_mod::overlay::Overlay;
 use std::{
     fs::File,
     io::{self, BufReader, Read},
@@ -602,7 +602,7 @@ pub fn render(surface: &Overlay) {
 #[allow(clippy::too_many_arguments)]
 mod tests {
     use super::*;
-    use pengvin_mod::overlay::{MeshVertex, Utf8};
+    use VICEberg_mod::overlay::{MeshVertex, Utf8};
 
     #[derive(Debug, Default)]
     struct Recorded {

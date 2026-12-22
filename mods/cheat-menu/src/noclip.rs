@@ -7,8 +7,8 @@ use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
-use pengvin_mod::hooks::Memory;
-use pengvin_mod::{Host, LogLevel};
+use VICEberg_mod::hooks::Memory;
+use VICEberg_mod::{Host, LogLevel};
 
 use crate::state::NoclipShared;
 

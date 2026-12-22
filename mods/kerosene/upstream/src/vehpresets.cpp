@@ -54,7 +54,7 @@ bool keeps(uint32_t preset, uint32_t item) {
 
 bool readablePtr(uint64_t p, size_t n) {
     if (p < 0x10000 || p + n < p) return false;
-#ifdef PENGVIN_NATIVE
+#ifdef VICEberg_NATIVE
     MEMORY_BASIC_INFORMATION mi;
     for (uint64_t q = p & ~0xFFFull; q < p + n; q += 0x1000)
         if (!VirtualQuery(reinterpret_cast<void*>(q), &mi, sizeof(mi)) || mi.State != MEM_COMMIT ||

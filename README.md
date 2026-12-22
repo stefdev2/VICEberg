@@ -1,11 +1,11 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/splash.svg">
-    <img src="assets/logo-light.svg" alt="PengVIn" width="460">
+    <img src="assets/logo-light.svg" alt="VICEberg" width="460">
   </picture>
 </p>
 
-<h1 align="center">PengVIn</h1>
+<h1 align="center">VICEberg</h1>
 
 <p align="center">
   The penguin supremacy
@@ -13,19 +13,19 @@
 
 ## Note
 
-Windows is not and will not be supported. Nvidia support will come later.
+Windows is not and will not be supported. AMD (RDNA 2/3/4) and NVIDIA GPUs are supported; NVIDIA DLSS frame generation is available through `VICEberg setup dlssg`.
 
 
 ## Requirements
 
 - Linux with an AVX2-capable CPU.
-- AMD, RDNA 2, 3 or 4. Currently mostly optimized for RDNA4.
+- AMD (RDNA 2, 3 or 4; mostly optimized for RDNA4) or NVIDIA GPUs. NVIDIA DLSS frame generation is available through `VICEberg setup dlssg`.
 - Git, [Rustup](https://rustup.rs), a C compiler and glslang.
 - Radicle.
 
 ## Install
 
-PengVIn's releases are signed by its maintainer and shared over [Radicle](https://radicle.xyz). The installer and the launcher's updates fetch them from there, so you need Radicle even with a Git clone.
+VICEberg's releases are signed by its maintainer and shared over [Radicle](https://radicle.xyz). The installer and the launcher's updates fetch them from there, so you need Radicle even with a Git clone.
 
 Install Radicle:
 
@@ -40,12 +40,12 @@ rad auth
 rad node start
 ```
 
-Then install PengVIn. It builds from source, which takes a while, then opens; from then on it is in your application menu.
+Then install VICEberg. It builds from source, which takes a while, then opens; from then on it is in your application menu.
 
 ```sh
 PATH="$HOME/.radicle/bin:$PATH" rad node connect --timeout 4s z6MkoD4tKh4U8QKLQi5c91QMrAPJNVKsXEmfXEWHnZN5YenP@hkm0b4ywrts.sn.mynetname.net:8776 || :
-PATH="$HOME/.radicle/bin:$PATH" rad clone --seed z6MkoD4tKh4U8QKLQi5c91QMrAPJNVKsXEmfXEWHnZN5YenP --scope followed --timeout 90s --signed-refs-feature-level parent rad:z2K8fticzSEZb5PF9YDFk2GHY3V3b PengVIn &&
-  ./PengVIn/install.sh
+PATH="$HOME/.radicle/bin:$PATH" rad clone --seed z6MkoD4tKh4U8QKLQi5c91QMrAPJNVKsXEmfXEWHnZN5YenP --scope followed --timeout 90s --signed-refs-feature-level parent rad:z2K8fticzSEZb5PF9YDFk2GHY3V3b VICEberg &&
+  ./VICEberg/install.sh
 ```
 
 ## Credits

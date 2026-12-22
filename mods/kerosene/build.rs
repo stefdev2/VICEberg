@@ -24,7 +24,7 @@ fn build(root: &Path) -> cc::Build {
         .include("compat/include")
         .include("upstream/sdk/vicehook/inc")
         .include("upstream/src")
-        .define("PENGVIN_NATIVE", "1")
+        .define("VICEberg_NATIVE", "1")
         .flag("-g1")
         .flag("-fno-omit-frame-pointer")
         // A GNU unique symbol would pin the library and share statics with other mods.

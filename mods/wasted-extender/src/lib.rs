@@ -1,4 +1,4 @@
-//! Wasted Extender - native PengVIn mod (ABI v1).
+//! Wasted Extender - native VICEberg mod (ABI v1).
 //!
 //! A GTA IV-style Wasted screen for players who like ragdoll physics: holds the
 //! title's death camera and ragdoll open for 30 s, ramps slow motion from 0.30x
@@ -13,12 +13,12 @@ use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicI64, AtomicU32, AtomicU64, Ordering};
 use std::time::Instant;
 
-use pengvin_mod::actions::{ActionId, KeyChord, PadChord};
-use pengvin_mod::config::ConfigId;
-use pengvin_mod::hooks::{HookCallback, Regs};
-use pengvin_mod::input::{PAD_A, Pad, VK_DOWN, VK_LEFT, VK_RIGHT, VK_SPACE, VK_UP};
-use pengvin_mod::overlay::Overlay;
-use pengvin_mod::{Host, LogLevel, NativeMod, declare_mod};
+use VICEberg_mod::actions::{ActionId, KeyChord, PadChord};
+use VICEberg_mod::config::ConfigId;
+use VICEberg_mod::hooks::{HookCallback, Regs};
+use VICEberg_mod::input::{PAD_A, Pad, VK_DOWN, VK_LEFT, VK_RIGHT, VK_SPACE, VK_UP};
+use VICEberg_mod::overlay::Overlay;
+use VICEberg_mod::{Host, LogLevel, NativeMod, declare_mod};
 
 // ---- Title constants (build 1.0.2.1) --------------------------------------
 

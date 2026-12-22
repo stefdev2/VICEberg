@@ -1,4 +1,4 @@
-// On Linux PengVIn supplies physical controllers and filters its own GameInput packets.
+// On Linux VICEberg supplies physical controllers and filters its own GameInput packets.
 #include "kerosene.h"
 namespace pads {
 bool readHid(util::Pad*,int*) {return false;} // no second read of the same evdev devices

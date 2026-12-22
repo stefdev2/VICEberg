@@ -1,8 +1,8 @@
-//! Keys: PengVIn delivers low-level keyboard edges via `ModCallbacks::on_key`; a ViceHook
+//! Keys: VICEberg delivers low-level keyboard edges via `ModCallbacks::on_key`; a ViceHook
 //! plugin wants one transition per key and script frame, modifiers first, and quick taps
 //! between frames.
 use crate::pad::{self, XPad};
-use pengvin_mod::input::{MOD_ALT, MOD_CTRL, MOD_SHIFT};
+use VICEberg_mod::input::{MOD_ALT, MOD_CTRL, MOD_SHIFT};
 
 const VK_SHIFT: usize = 0x10;
 const VK_CONTROL: usize = 0x11;

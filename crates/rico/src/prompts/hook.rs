@@ -4,7 +4,7 @@ use std::ffi::{CString, c_char, c_void};
 use std::mem::offset_of;
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::sync::{OnceLock, PoisonError};
-use pengvin_probe::{Mutex, MutexGuard};
+use VICEberg_probe::{Mutex, MutexGuard};
 
 use crate::gfx;
 use crate::image::{Image as LoadedImage, SlotError};
@@ -173,7 +173,7 @@ unsafe fn replace_function(at: usize, head: &[u8], to: usize) -> bool {
         }
         let mut jump = [0xffu8, 0x25, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
         jump[6..].copy_from_slice(&(to as u64).to_le_bytes());
-        pengvin_linux::mem::patch(at, jump.len(), |bytes| bytes.copy_from_slice(&jump)).is_ok()
+        VICEberg_linux::mem::patch(at, jump.len(), |bytes| bytes.copy_from_slice(&jump)).is_ok()
     }
 }
 
@@ -253,7 +253,7 @@ impl<'a> InMemory<'a> {
 
 fn address_text(movie: &[u8], name: &str) -> Option<CString> {
     CString::new(format!(
-        "memory:${:016X},{},0:pengvin:{name}",
+        "memory:${:016X},{},0:VICEberg:{name}",
         movie.as_ptr().addr(),
         movie.len()
     ))

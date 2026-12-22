@@ -44,7 +44,7 @@ const char* text(Result r) {
     return "?";
 }
 
-#if defined(PENGVIN_NATIVE)
+#if defined(VICEberg_NATIVE)
 namespace {
 constexpr uint32_t kImageSize = 0x0B06D000u;
 constexpr uint32_t kMoneyItem = 0x7C407083u;      // joaat("currency_cash"): the item's type
