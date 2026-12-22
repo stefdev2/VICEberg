@@ -1,9 +1,9 @@
-//! ICEBERG ABI v1.1 Vulkan external overlay bridge for Villain Wear.
+//! VICEberg ABI v1.1 Vulkan external overlay bridge for Villain Wear.
 
 use std::sync::{Arc, Mutex};
 
 use cac_render::Reader;
-use ICEBERG_mod::gpu::ExternalOverlayFrame;
+use VICEberg_mod::gpu::ExternalOverlayFrame;
 
 use super::d3d12::Mode;
 

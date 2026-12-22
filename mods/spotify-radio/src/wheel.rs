@@ -6,7 +6,7 @@ use crate::{
     backend::{Info, PAUSED, WHEEL, now, radio_on, spotify_radio_artwork},
     title::HOOK_GATE,
 };
-use ICEBERG_mod::hud::Overlay;
+use VICEberg_mod::hud::Overlay;
 use std::{
     cell::RefCell,
     ffi::c_void,

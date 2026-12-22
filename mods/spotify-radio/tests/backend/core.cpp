@@ -12,9 +12,9 @@ int main(int argc,char** argv) {
     void* module=dlopen(argv[1],RTLD_NOW|RTLD_LOCAL);
     if(!module) {std::fprintf(stderr,"%s\n",dlerror());return 1;}
     using Entry=bool(*)(const void*,const char*,void*,void*);
-    const auto entry=reinterpret_cast<Entry>(dlsym(module,"ICEBERG_mod_v2"));
+    const auto entry=reinterpret_cast<Entry>(dlsym(module,"VICEberg_mod_v2"));
     check(entry && !entry(nullptr,nullptr,nullptr,nullptr),"loadable v2 entry rejects null tables");
-    check(!dlsym(module,"ICEBERG_plugin_init"),"retired custom loader entry removed");
+    check(!dlsym(module,"VICEberg_plugin_init"),"retired custom loader entry removed");
     dlclose(module);
     using namespace spotify_radio;
     check(spatialGain({}, {36,0,0}, {}, {1,0,0}, false, true).left == 0, "range cutoff");

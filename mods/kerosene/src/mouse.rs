@@ -1,7 +1,7 @@
 //! The mouse, as the old runtime's `pv_capture_mouse` / `pv_mouse_down` / `pv_take_wheel`
-//! gave it. ICEBERG reports it only in its native mouse mode.
+//! gave it. VICEberg reports it only in its native mouse mode.
 
-/// `VK_LBUTTON` and `VK_RBUTTON` are also the bits of ICEBERG's button mask.
+/// `VK_LBUTTON` and `VK_RBUTTON` are also the bits of VICEberg's button mask.
 const LEFT_AND_RIGHT: u8 = 0b11;
 const WHEEL_LIMIT: i32 = 32;
 

@@ -1,6 +1,6 @@
 use std::sync::atomic::{AtomicU8, Ordering};
 
-use ICEBERG_linux::input::{self as host, ControllerState};
+use VICEberg_linux::input::{self as host, ControllerState};
 use serde::{Deserialize, Serialize};
 
 use super::PadControl;
@@ -28,7 +28,7 @@ pub enum Button {
     Nothing,
 }
 
-ICEBERG_core::choices!(Button {
+VICEberg_core::choices!(Button {
     Button::A => "A",
     Button::B => "B",
     Button::X => "X",

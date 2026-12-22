@@ -29,7 +29,7 @@
 namespace firstperson {
 namespace {
 
-#if defined(ICEBERG_NATIVE)
+#if defined(VICEberg_NATIVE)
 constexpr uint32_t kImageSize = 0x0B06D000u;
 constexpr uint64_t kCallSite = 0x04224457;   // call rel32 -> view-mode switch, rcx = the component
 constexpr uint64_t kSwitchRva = 0x00AA00F0;  // void (component*)
@@ -61,7 +61,7 @@ bool g_faulted = false;
 double g_waitSince = 0, g_nextVerify = 0;
 bool g_warnedWait = false;
 
-#if defined(ICEBERG_NATIVE)
+#if defined(VICEberg_NATIVE)
 uint64_t g_base = 0;
 uint8_t* g_stub = nullptr;  // never freed (see top)
 int32_t g_origRel = 0;
@@ -112,7 +112,7 @@ bool check() {
     return true;
 }
 
-// Use ICEBERG's allocator for its reserved title space. The second page
+// Use VICEberg's allocator for its reserved title space. The second page
 // contains the view component pointer and remains writable, the first is RX.
 bool buildStub(){
     if(g_stub)return true;
@@ -283,7 +283,7 @@ const char* pauseReason() {
 }  // namespace
 
 bool supported(std::string* why) {
-#if defined(ICEBERG_NATIVE)
+#if defined(VICEberg_NATIVE)
     const bool ok = !g_faulted && check();
 #else
     const bool ok = false;
@@ -294,7 +294,7 @@ bool supported(std::string* why) {
 }
 
 int mode() {
-#if defined(ICEBERG_NATIVE)
+#if defined(VICEberg_NATIVE)
     int m = -1;
     if (g_comp && readInt(g_comp + kModeOff, &m)) return m;
 #endif
@@ -312,7 +312,7 @@ void set(bool want) {
         return;
     }
     g_on = want;
-#if defined(ICEBERG_NATIVE)
+#if defined(VICEberg_NATIVE)
     if (!want) {
         putBack(util::now());
         disarm();
@@ -324,7 +324,7 @@ void set(bool want) {
 void tick(double now) {
     loadSettings();
     if (ui::hotkeyPressed(ui::Hotkey::FirstPerson)) set(!g_on);
-#if defined(ICEBERG_NATIVE)
+#if defined(VICEberg_NATIVE)
     if (g_faulted) return;
     finishRestore(now);
     if (!g_on) return;
@@ -346,7 +346,7 @@ void tick(double now) {
 }
 
 void off() {
-#if defined(ICEBERG_NATIVE)
+#if defined(VICEberg_NATIVE)
     putBack(util::now());
     disarm();
 #endif
@@ -356,7 +356,7 @@ void off() {
 // DllMain (process detach): no natives, no notifications, no waiting; just put the game back. The request is
 // left at third person (0), the game's normal view, because there's no next frame to restore -1 on.
 void shutdown() {
-#if defined(ICEBERG_NATIVE)
+#if defined(VICEberg_NATIVE)
     if (g_state > 0 && !g_faulted) {
         putBack(0);
         g_restoring = false;
@@ -370,7 +370,7 @@ std::string status() {
     std::string why;
     if (!supported(&why)) return "N/A";
     if (!g_on) return "Off";
-#if defined(ICEBERG_NATIVE)
+#if defined(VICEberg_NATIVE)
     if (!g_comp) return "Finding camera...";
     const char* p = pauseReason();
     if (!strcmp(p, "freecam")) return "Paused (freecam)";
@@ -412,7 +412,7 @@ void rows(ui::Menu& m) {
 }
 
 void lab(const std::string& sub) {
-#if defined(ICEBERG_NATIVE)
+#if defined(VICEberg_NATIVE)
     std::string why;
     const bool ok = supported(&why);
     util::log("lab: fp: supported %d%s%s, on %d, patched %d, component %llX, applied %d, saved %d, restoring %d, in vehicles %d",

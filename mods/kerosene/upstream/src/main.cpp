@@ -2,8 +2,8 @@
 // waits; the worker fiber (jobs.cpp) runs anything that has to wait for the game. Only one copy of Kerosene runs a
 // game (instance.cpp): any other copy's UI fiber waits in instance::waitForTurn and does nothing.
 #include "kerosene.h"
-#include <ICEBERG_mod.hpp>
-ICEBERG_METADATA("{\"name\":\"Kerosene\",\"author\":\"ACDevkit\",\"version\":\"" KEROSENE_VERSION_STRING "\"}");
+#include <VICEberg_mod.hpp>
+VICEberg_METADATA("{\"name\":\"Kerosene\",\"author\":\"ACDevkit\",\"version\":\"" KEROSENE_VERSION_STRING "\"}");
 
 #include <chrono>
 
@@ -302,13 +302,13 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID reserved) {
 
 namespace util { void finishWrites(); }
 extern "C" void prepareBodyshape();
-extern "C" int ICEBERG_mod_load_v1(void* module) {
+extern "C" int VICEberg_mod_load_v1(void* module) {
     if(!DllMain(module,DLL_PROCESS_ATTACH,nullptr))return 0;
     prepareBodyshape();
     return 1;
 }
-extern "C" int ICEBERG_mod_can_reload_v1(){return !jobs::busy();}
-extern "C" void ICEBERG_mod_unload_v1(void* module) {
+extern "C" int VICEberg_mod_can_reload_v1(){return !jobs::busy();}
+extern "C" void VICEberg_mod_unload_v1(void* module) {
     addons::shutdown();
     DllMain(module, DLL_PROCESS_DETACH, nullptr);
     util::finishWrites();

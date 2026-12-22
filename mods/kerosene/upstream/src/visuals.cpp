@@ -1339,8 +1339,8 @@ int buildMenu() {
     ui::get(recM)
         .toggle("Hide From Capture", &S.hideCapture,
                 std::string(i18n::language()=="es-MX"
-                ? "Wayland en pantalla completa. Graba solo la ventana de ICEBERG para excluir el menú. La captura del monitor seguirá mostrándolo."
-                : "Fullscreen Wayland. Record the ICEBERG window to exclude the menu. A recording of the display still includes the menu."),
+                ? "Wayland en pantalla completa. Graba solo la ventana de VICEberg para excluir el menú. La captura del monitor seguirá mostrándolo."
+                : "Fullscreen Wayland. Record the VICEberg window to exclude the menu. A recording of the display still includes the menu."),
                 [] { ui::hideFromCapture(S.hideCapture); save(); })
         .exp()
         .val([] {

@@ -13,6 +13,6 @@ publish = false
 crate-type = ["cdylib"]
 
 [dependencies]
-ICEBERG-mod = { path = "../../crates/ICEBERG-mod" }
+VICEberg-mod = { path = "../../crates/VICEberg-mod" }
 
 [workspace]

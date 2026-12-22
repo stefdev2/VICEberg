@@ -365,7 +365,7 @@ DWORD WINAPI writerMain(void* self) {
 }
 #endif
 
-#ifdef ICEBERG_NATIVE
+#ifdef VICEberg_NATIVE
 // A single sleeping worker coalesces settings by path. Drain it before dlclose
 // so no worker can return into a previous copy on an Insert reload.
 struct LinuxWriter {
@@ -417,7 +417,7 @@ void writeFileSoon(const std::wstring& path, const std::string& text) {
         if (heldLocked(path)) return;  // Reset Kerosene moved it aside: dropped
         gen = ++g_wGen;
         g_pending[path] = {text, gen};
-#ifdef ICEBERG_NATIVE
+#ifdef VICEberg_NATIVE
         if (writer.enqueueLocked()) return;
 #elif defined(_WIN32)
         if (g_wRunning) return;  // the running writer takes it

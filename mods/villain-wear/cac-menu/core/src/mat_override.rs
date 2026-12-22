@@ -84,7 +84,7 @@ pub fn spec_of(item: u32) -> Option<&'static MatSpec> {
     SPECS.iter().find(|s| s.item == item)
 }
 
-/// Book part ids drawn into a mask's diffuse texture by ICEBERG's texture override (villain-wear
+/// Book part ids drawn into a mask's diffuse texture by VICEberg's texture override (villain-wear
 /// `mask_texture.rs`), never by the map-19 worker: the three zones Main, Accent, Trim and the painted eyes.
 pub const TEX_ZONE_PARTS: [u8; 3] = [16, 17, 18];
 pub const TEX_EYE_PART: u8 = 20;

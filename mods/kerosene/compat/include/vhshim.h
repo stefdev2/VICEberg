@@ -1,12 +1,12 @@
 #pragma once
 // SPDX-License-Identifier: GPL-3.0-or-later
-// vhshim: ViceHook's plugin SDK and the old ICEBERG Mods runtime's pv_* extensions on
-// ICEBERG's native Linux mod host (ABI v1, entry ICEBERG_mod_entry). The SDK functions
+// vhshim: ViceHook's plugin SDK and the old VICEberg Mods runtime's pv_* extensions on
+// VICEberg's native Linux mod host (ABI v1, entry VICEberg_mod_entry). The SDK functions
 // themselves are declared by the SDK's main.h and by windows.h; this header is the shim's
 // own seam between its Rust half (src/) and its C++ half (compat/).
 //
-// A port of a ViceHook plugin adds one file that defines the `.ICEBERG.mod` metadata and the
-// start the Rust export ICEBERG_mod_entry calls, which calls vhshim_start (compat/runtime.cpp)
+// A port of a ViceHook plugin adds one file that defines the `.VICEberg.mod` metadata and the
+// start the Rust export VICEberg_mod_entry calls, which calls vhshim_start (compat/runtime.cpp)
 // with its attach and detach functions. See port/kerosene.cpp.
 #include <cstddef>
 #include <cstdint>

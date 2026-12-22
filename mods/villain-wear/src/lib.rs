@@ -1,4 +1,4 @@
-//! Villain Wear ported natively to ICEBERG (Linux + Vulkan, Native Mod ABI v1.1).
+//! Villain Wear ported natively to VICEberg (Linux + Vulkan, Native Mod ABI v1.1).
 //! Author: Villain (Villain-GH) <https://github.com/Villain-GH>
 
 #![allow(dead_code, non_snake_case, static_mut_refs, unsafe_op_in_unsafe_fn, clippy::all)]
@@ -137,11 +137,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use cac_core::{BaseTable, Catalog, SlotBook};
-use ICEBERG_mod::input::Pad;
-use ICEBERG_mod::{Host, LogLevel, NativeMod};
+use VICEberg_mod::input::Pad;
+use VICEberg_mod::{Host, LogLevel, NativeMod};
 
 /// The version in Cargo.toml (kept equal to mod.toml by a test): bump both for every release.
-const VERSION: &str = concat!(env!("CARGO_PKG_VERSION"), " (ICEBERG-abi-v1.1)");
+const VERSION: &str = concat!(env!("CARGO_PKG_VERSION"), " (VICEberg-abi-v1.1)");
 
 #[used]
 pub static VILLAIN_WEAR_ATTRIBUTION: &[u8] =
@@ -181,27 +181,27 @@ pub(crate) fn stopping() -> bool {
 }
 
 /// Derives `<mods_root>` when `data_dir` follows the native loader layout
-/// `<mods_root>/.ICEBERG/data/<mod-id>`.
+/// `<mods_root>/.VICEberg/data/<mod-id>`.
 pub(crate) fn mods_root_from_data_dir(data_dir: &Path) -> Option<&Path> {
     let data_parent = data_dir.parent()?;
     if data_parent.file_name().and_then(|n| n.to_str()) != Some("data") {
         return None;
     }
     let state_parent = data_parent.parent()?;
-    if state_parent.file_name().and_then(|n| n.to_str()) != Some(".ICEBERG") {
+    if state_parent.file_name().and_then(|n| n.to_str()) != Some(".VICEberg") {
         return None;
     }
     state_parent.parent().filter(|p| !p.as_os_str().is_empty())
 }
 
-/// Legacy default Villain Wear folder (`~/.local/share/ICEBERG/saves/villain-wear`), honored as a
+/// Legacy default Villain Wear folder (`~/.local/share/VICEberg/saves/villain-wear`), honored as a
 /// read-only fallback so existing drop-in asset packs keep working without moving files.
 fn legacy_saves_dir() -> Option<PathBuf> {
     let base = std::env::var_os("XDG_DATA_HOME")
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
         .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share")))?;
-    Some(base.join("ICEBERG/saves/villain-wear"))
+    Some(base.join("VICEberg/saves/villain-wear"))
 }
 
 /// Resolves where the optional two-part asset pack (`villain-wear-styles.tsv` and
@@ -612,7 +612,7 @@ static POST_ADDON_STARTED: OnceLock<()> = OnceLock::new();
 static PREBOOT_OK: AtomicBool = AtomicBool::new(false);
 
 /// Finishes catalog, overlay, and animation startup once cross-mod add-on discovery has settled.
-/// Triggered via the 2-hop `"villain_wear:startup_barrier"` event during `ICEBERG-loader`'s
+/// Triggered via the 2-hop `"villain_wear:startup_barrier"` event during `VICEberg-loader`'s
 /// post-entry init drain (before the title starts), with `tick()` as a fallback safety net.
 pub(crate) fn finish_startup_after_addons() {
     if !PREBOOT_OK.load(Ordering::Acquire) {
@@ -845,7 +845,7 @@ impl NativeMod for VillainWearMod {
     }
 }
 
-ICEBERG_mod::declare_mod!(VillainWearMod);
+VICEberg_mod::declare_mod!(VillainWearMod);
 
 #[cfg(test)]
 mod builtin_swap_tests {
@@ -940,7 +940,7 @@ mod builtin_swap_tests {
             crate::mem::tick_ms()
         ));
         let mods_root = base.join("mods");
-        let data_dir = mods_root.join(".ICEBERG/data/villain-wear");
+        let data_dir = mods_root.join(".VICEberg/data/villain-wear");
         let mod_dir = base.join("installed/mods/villain-wear");
         let assets_dir = mods_root.join("villain-wear-assets");
         let legacy_dir = base.join("legacy-saves/villain-wear");

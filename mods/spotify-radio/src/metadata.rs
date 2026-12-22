@@ -5,7 +5,7 @@ use crate::{
     backend::{Info, now, radio_on},
     title::HOOK_GATE,
 };
-use ICEBERG_mod::{Install, Regs};
+use VICEberg_mod::{Install, Regs};
 use std::{
     cell::{Cell, RefCell},
     sync::Mutex,

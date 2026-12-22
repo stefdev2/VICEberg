@@ -1,7 +1,7 @@
-//! Cross-mod bridge for native ICEBERG ABI v1 `.so` mods that plug into the VISE host (`libvise.so`
+//! Cross-mod bridge for native VICEberg ABI v1 `.so` mods that plug into the VISE host (`libvise.so`
 //! on the `mods` branch).
 //!
-//! Uses ICEBERG's `host.events()` bus during `register()` so registration works regardless of
+//! Uses VICEberg's `host.events()` bus during `register()` so registration works regardless of
 //! whether `vise` or the child mod initialized first (and `mod.toml` declares `requires = ["vise"]`).
 //! Because `ViseClient::attach` emits immediately and re-emits on every `vise:ready`, the VISE host
 //! treats duplicate registration events idempotently.
@@ -10,8 +10,8 @@ use std::ffi::c_void;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
-use ICEBERG_mod::events::{EVENT_EXCLUDE_SELF, Events};
-use ICEBERG_mod::{Host, LogLevel, NativeMod, Utf8};
+use VICEberg_mod::events::{EVENT_EXCLUDE_SELF, Events};
+use VICEberg_mod::{Host, LogLevel, NativeMod, Utf8};
 
 pub const TOPIC_READY: &str = "vise:ready";
 pub const TOPIC_REGISTER_PLUGIN: &str = "vise:register_plugin";
@@ -274,12 +274,12 @@ impl<S: ViseBridgeSpec> NativeMod for GenericViseMod<S> {
     }
 }
 
-pub use ICEBERG_mod;
+pub use VICEberg_mod;
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ICEBERG_mod::events::{EventFn, EventsApi};
+    use VICEberg_mod::events::{EventFn, EventsApi};
     use std::collections::BTreeMap;
 
     #[derive(Default)]

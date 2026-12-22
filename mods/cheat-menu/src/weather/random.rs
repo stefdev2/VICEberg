@@ -19,8 +19,8 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Mutex, OnceLock};
 
-use ICEBERG_mod::hooks::Regs;
-use ICEBERG_mod::{Host, LogLevel};
+use VICEberg_mod::hooks::Regs;
+use VICEberg_mod::{Host, LogLevel};
 
 use crate::natives::joaat;
 use crate::state::{self, WEATHERS, WeatherMode, WeatherSettings};

@@ -91,7 +91,7 @@ public:
     }
     ~SoundFixture() { pw_thread_loop_stop(loop); pw_stream_destroy(source); pw_stream_destroy(sink); pw_thread_loop_destroy(loop); }
 };
-// A host PCM consumer: the production adapter supplies ICEBERG's Streams API.
+// A host PCM consumer: the production adapter supplies VICEberg's Streams API.
 // Keeping it separate from the desktop sink proves there is no direct leakage.
 struct HostOutput {
     std::atomic<int> peak{};

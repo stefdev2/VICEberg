@@ -308,7 +308,7 @@ bool* faceIcon();
 bool* carIcon();
 void iconsChanged();
 void tick(double now);
-#if !(defined(ICEBERG_NATIVE))
+#if !(defined(VICEberg_NATIVE))
 void setTestMemory(const void* p, size_t n);  // simulator only: the memory the search goes through
 #endif
 }  // namespace heat
@@ -836,7 +836,7 @@ int known();                             // addons Kerosene knows of (loaded, or
 bool load(const Module& m);              // UI fiber: info, then init; false if the addon was rejected
 void tick(double now, float dt);         // UI fiber, every frame: the addons' tick functions
 void reap(const std::vector<uint64_t>& present);  // addons whose module is no longer loaded are switched off
-#ifdef ICEBERG_NATIVE
+#ifdef VICEberg_NATIVE
 void found(HMODULE m, const std::wstring& path);  // the module scan: loads m if it exports kerosene_addon_init
 #endif
 void shutdown();                         // Kerosene is unloading: call every addon's shutdown

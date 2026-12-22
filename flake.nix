@@ -1,5 +1,5 @@
 {
-  description = "ICEBERG: the title on Linux over patched RADV";
+  description = "VICEberg: the title on Linux over patched RADV";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -32,16 +32,16 @@
 
       cargoDeps = rustPlatform.importCargoLock { lockFile = ./Cargo.lock; };
       experimentRust = pkgs.symlinkJoin {
-        name = "ICEBERG-rust";
+        name = "VICEberg-rust";
         paths = [ rust ];
         postBuild = ''
-          mkdir -p $out/etc/ICEBERG
-          substitute ${cargoDeps}/.cargo/config.toml $out/etc/ICEBERG/cargo.toml \
+          mkdir -p $out/etc/VICEberg
+          substitute ${cargoDeps}/.cargo/config.toml $out/etc/VICEberg/cargo.toml \
             --replace-fail '"cargo-vendor-dir"' '"${cargoDeps}"'
         '';
       };
 
-      # What `ICEBERG setup` builds patched RADV against (apps/ICEBERG/src/setup/mesa.rs).
+      # What `VICEberg setup` builds patched RADV against (apps/VICEberg/src/setup/mesa.rs).
       # libxrender is here for its header: Xrandr.h includes it and xrandr.pc does not name it.
       mesaLibs = with pkgs; [
         expat
@@ -63,7 +63,7 @@
         zstd
       ];
 
-      # What `ICEBERG setup` and `ICEBERG run` start by name.
+      # What `VICEberg setup` and `VICEberg run` start by name.
       runtimeTools = with pkgs; [
         experimentRust
         bash
@@ -102,7 +102,7 @@
         wayland
       ];
 
-      # A RADV built by `ICEBERG setup` gets this runpath, so it loads without LD_LIBRARY_PATH.
+      # A RADV built by `VICEberg setup` gets this runpath, so it loads without LD_LIBRARY_PATH.
       mesaRunpath = "-Wl,-rpath,${lib.makeLibraryPath mesaLibs}";
 
       pkgConfigPath = lib.concatMapStringsSep ":" (dir: lib.makeSearchPathOutput "dev" dir mesaLibs) [
@@ -110,7 +110,7 @@
         "share/pkgconfig"
       ];
 
-      # ICEBERG-kernel's build.rs runs `clang -target bpf`, which nixpkgs' wrapped clang cannot do.
+      # VICEberg-kernel's build.rs runs `clang -target bpf`, which nixpkgs' wrapped clang cannot do.
       bpfClang = pkgs.writeShellScriptBin "clang" ''
         exec ${pkgs.llvmPackages.clang-unwrapped}/bin/clang \
           -resource-dir ${pkgs.llvmPackages.clang}/resource-root \
@@ -119,15 +119,15 @@
           "$@"
       '';
 
-      ICEBERG = rustPlatform.buildRustPackage {
-        pname = "ICEBERG";
+      VICEberg = rustPlatform.buildRustPackage {
+        pname = "VICEberg";
         version = (lib.importTOML ./Cargo.toml).workspace.package.version;
         src = self;
         inherit cargoDeps;
 
         cargoBuildFlags = [
           "-p"
-          "ICEBERG"
+          "VICEberg"
         ];
         doCheck = false;
 
@@ -148,7 +148,7 @@
         ];
 
         postInstall = ''
-          wrapProgram $out/bin/ICEBERG \
+          wrapProgram $out/bin/VICEberg \
             --suffix PATH : ${lib.makeBinPath runtimeTools} \
             --suffix PKG_CONFIG_PATH : ${pkgConfigPath} \
             --suffix CPATH : ${lib.makeSearchPathOutput "dev" "include" mesaLibs} \
@@ -158,17 +158,17 @@
         '';
 
         meta = {
-          description = "ICEBERG runner";
+          description = "VICEberg runner";
           license = lib.licenses.gpl3Plus;
-          mainProgram = "ICEBERG";
+          mainProgram = "VICEberg";
           platforms = [ system ];
         };
       };
     in
     {
       packages.${system} = {
-        default = ICEBERG;
-        inherit ICEBERG;
+        default = VICEberg;
+        inherit VICEberg;
       };
 
       devShells.${system}.default = pkgs.mkShell {

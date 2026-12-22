@@ -14,7 +14,7 @@
 
 namespace vmods {
 
-#if defined(ICEBERG_NATIVE)
+#if defined(VICEberg_NATIVE)
 namespace {
 constexpr uint32_t kImageSize = 0x0B06D000u;
 constexpr uint64_t kEntityResolveRva = 0x007BA630;  // entity* (const guid16*)

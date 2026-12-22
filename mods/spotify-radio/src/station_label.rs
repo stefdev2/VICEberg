@@ -5,7 +5,7 @@ use crate::{
     SERVICES, Services,
     title::{STATION_KEY, WKTT_KEY},
 };
-use ICEBERG_mod::{Install, hooks::RegsEx};
+use VICEberg_mod::{Install, hooks::RegsEx};
 use std::{cell::RefCell, sync::OnceLock};
 const LOOKUP: usize = 0x4ffe10;
 const SIGNATURE: &[u8] = &[

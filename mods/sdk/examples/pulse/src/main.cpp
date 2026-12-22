@@ -1,14 +1,14 @@
 // Pulse: a greeting when the title starts, then a log line every 30 seconds.
-#include <ICEBERG_mod.hpp>
+#include <VICEberg_mod.hpp>
 
 static uint32_t pulse() {
     static bool first = true;
     if (first) {
-        ICEBERG::notify("Pulse  /  Running on the script thread");
+        VICEberg::notify("Pulse  /  Running on the script thread");
         first = false;
     }
-    ICEBERG::log("[Pulse] tick");
+    VICEberg::log("[Pulse] tick");
     return 30000;
 }
 
-ICEBERG_TICK(pulse)
+VICEberg_TICK(pulse)

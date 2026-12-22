@@ -1,4 +1,4 @@
-//! ICEBERG ABI v1.1 call-site and entry hooks for Villain Wear (`extern "win64"` thunks).
+//! VICEberg ABI v1.1 call-site and entry hooks for Villain Wear (`extern "win64"` thunks).
 
 #![allow(dead_code)]
 

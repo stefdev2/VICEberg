@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Recompiles the RT local shadow composite kernels (crates/ICEBERG-gpu/src/rt_shadow_composite/*.comp) into the
+# Recompiles the RT local shadow composite kernels (crates/VICEberg-gpu/src/rt_shadow_composite/*.comp) into the
 # SPIR-V the crate embeds. Needs glslc (shaderc) and spirv-val (SPIRV-Tools).
 set -euo pipefail
-dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/../crates/ICEBERG-gpu/src/rt_shadow_composite" && pwd)"
+dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/../crates/VICEberg-gpu/src/rt_shadow_composite" && pwd)"
 for k in scan resolve; do
     glslc --target-env=vulkan1.3 -O "$dir/$k.comp" -o "$dir/$k.spv"
     spirv-val --target-env vulkan1.3 "$dir/$k.spv"

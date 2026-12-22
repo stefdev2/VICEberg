@@ -1,6 +1,6 @@
-//! Title script native hashes, `World` abstraction, and typed native wrappers over `ICEBERG_mod::hooks::Natives`.
+//! Title script native hashes, `World` abstraction, and typed native wrappers over `VICEberg_mod::hooks::Natives`.
 
-use ICEBERG_mod::hooks::Natives;
+use VICEberg_mod::hooks::Natives;
 
 use crate::state::WEATHERS;
 use crate::vehicles::{Vehicle, VehicleCategory};

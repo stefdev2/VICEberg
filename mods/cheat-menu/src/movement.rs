@@ -6,8 +6,8 @@
 use std::sync::atomic::{AtomicU32, AtomicUsize, Ordering};
 use std::sync::{Arc, OnceLock};
 
-use ICEBERG_mod::hooks::Memory;
-use ICEBERG_mod::{Host, LogLevel};
+use VICEberg_mod::hooks::Memory;
+use VICEberg_mod::{Host, LogLevel};
 
 use crate::state::NoclipShared;
 

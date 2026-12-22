@@ -3,22 +3,22 @@
 version = 4
 
 [[package]]
-name = "ICEBERG"
+name = "VICEberg"
 version = "0.3.0"
 dependencies = [
- "ICEBERG-core",
- "ICEBERG-experiments",
- "ICEBERG-game",
- "ICEBERG-gpu",
- "ICEBERG-gui",
- "ICEBERG-hle",
- "ICEBERG-linux",
- "ICEBERG-loader",
- "ICEBERG-pe",
- "ICEBERG-probe",
- "ICEBERG-profile",
- "ICEBERG-shader",
- "ICEBERG-win32",
+ "VICEberg-core",
+ "VICEberg-experiments",
+ "VICEberg-game",
+ "VICEberg-gpu",
+ "VICEberg-gui",
+ "VICEberg-hle",
+ "VICEberg-linux",
+ "VICEberg-loader",
+ "VICEberg-pe",
+ "VICEberg-probe",
+ "VICEberg-profile",
+ "VICEberg-shader",
+ "VICEberg-win32",
  "anyhow",
  "base64 0.22.1",
  "blake3",
@@ -42,7 +42,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "ICEBERG-core"
+name = "VICEberg-core"
 version = "0.3.0"
 dependencies = [
  "serde",
@@ -55,10 +55,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "ICEBERG-experiments"
+name = "VICEberg-experiments"
 version = "0.3.0"
 dependencies = [
- "ICEBERG-core",
+ "VICEberg-core",
  "anyhow",
  "ash",
  "base64 0.22.1",
@@ -82,35 +82,35 @@ dependencies = [
 ]
 
 [[package]]
-name = "ICEBERG-formats"
+name = "VICEberg-formats"
 version = "0.3.0"
 dependencies = [
  "fast-bcpack",
 ]
 
 [[package]]
-name = "ICEBERG-game"
+name = "VICEberg-game"
 version = "0.3.0"
 dependencies = [
- "ICEBERG-core",
- "ICEBERG-pe",
+ "VICEberg-core",
+ "VICEberg-pe",
  "blake3",
  "rico",
 ]
 
 [[package]]
-name = "ICEBERG-gpu"
+name = "VICEberg-gpu"
 version = "0.3.0"
 dependencies = [
- "ICEBERG-core",
- "ICEBERG-formats",
- "ICEBERG-linux",
- "ICEBERG-loader",
- "ICEBERG-pe",
- "ICEBERG-probe",
- "ICEBERG-shader",
- "ICEBERG-vk",
- "ICEBERG-win32",
+ "VICEberg-core",
+ "VICEberg-formats",
+ "VICEberg-linux",
+ "VICEberg-loader",
+ "VICEberg-pe",
+ "VICEberg-probe",
+ "VICEberg-shader",
+ "VICEberg-vk",
+ "VICEberg-win32",
  "blake3",
  "iced-x86",
  "image",
@@ -128,10 +128,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "ICEBERG-gui"
+name = "VICEberg-gui"
 version = "0.3.0"
 dependencies = [
- "ICEBERG-linux",
+ "VICEberg-linux",
  "fontique",
  "i-slint-core",
  "png",
@@ -141,17 +141,17 @@ dependencies = [
 ]
 
 [[package]]
-name = "ICEBERG-hle"
+name = "VICEberg-hle"
 version = "0.3.0"
 dependencies = [
- "ICEBERG-core",
- "ICEBERG-formats",
- "ICEBERG-gpu",
- "ICEBERG-linux",
- "ICEBERG-loader",
- "ICEBERG-pe",
- "ICEBERG-probe",
- "ICEBERG-win32",
+ "VICEberg-core",
+ "VICEberg-formats",
+ "VICEberg-gpu",
+ "VICEberg-linux",
+ "VICEberg-loader",
+ "VICEberg-pe",
+ "VICEberg-probe",
+ "VICEberg-win32",
  "blake3",
  "libc",
  "libdeflater",
@@ -164,17 +164,17 @@ dependencies = [
 ]
 
 [[package]]
-name = "ICEBERG-kernel"
+name = "VICEberg-kernel"
 version = "0.3.0"
 dependencies = [
  "libc",
 ]
 
 [[package]]
-name = "ICEBERG-linux"
+name = "VICEberg-linux"
 version = "0.3.0"
 dependencies = [
- "ICEBERG-probe",
+ "VICEberg-probe",
  "gimli",
  "libc",
  "tempfile",
@@ -182,15 +182,15 @@ dependencies = [
 ]
 
 [[package]]
-name = "ICEBERG-loader"
+name = "VICEberg-loader"
 version = "0.3.0"
 dependencies = [
- "ICEBERG-core",
- "ICEBERG-linux",
- "ICEBERG-mod",
- "ICEBERG-pe",
- "ICEBERG-probe",
- "ICEBERG-win32",
+ "VICEberg-core",
+ "VICEberg-linux",
+ "VICEberg-mod",
+ "VICEberg-pe",
+ "VICEberg-probe",
+ "VICEberg-win32",
  "anyhow",
  "blake3",
  "libc",
@@ -207,14 +207,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "ICEBERG-mod"
+name = "VICEberg-mod"
 version = "0.3.0"
 
 [[package]]
-name = "ICEBERG-mod-sdk"
+name = "VICEberg-mod-sdk"
 version = "0.3.0"
 dependencies = [
- "ICEBERG-mod",
+ "VICEberg-mod",
  "anyhow",
  "clap",
  "libloading",
@@ -223,11 +223,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "ICEBERG-nvml"
+name = "VICEberg-nvml"
 version = "0.3.0"
 
 [[package]]
-name = "ICEBERG-pe"
+name = "VICEberg-pe"
 version = "0.3.0"
 dependencies = [
  "object",
@@ -235,16 +235,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "ICEBERG-probe"
+name = "VICEberg-probe"
 version = "0.3.0"
 
 [[package]]
-name = "ICEBERG-profile"
+name = "VICEberg-profile"
 version = "0.3.0"
 dependencies = [
- "ICEBERG-linux",
- "ICEBERG-loader",
- "ICEBERG-probe",
+ "VICEberg-linux",
+ "VICEberg-loader",
+ "VICEberg-probe",
  "gimli",
  "iced-x86",
  "libc",
@@ -255,10 +255,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "ICEBERG-shader"
+name = "VICEberg-shader"
 version = "0.3.0"
 dependencies = [
- "ICEBERG-core",
+ "VICEberg-core",
  "proc-macro2",
  "sha2 0.10.9",
  "smallvec",
@@ -267,17 +267,17 @@ dependencies = [
 ]
 
 [[package]]
-name = "ICEBERG-vk"
+name = "VICEberg-vk"
 version = "0.3.0"
 dependencies = [
- "ICEBERG-core",
- "ICEBERG-formats",
- "ICEBERG-linux",
- "ICEBERG-loader",
- "ICEBERG-pe",
- "ICEBERG-probe",
- "ICEBERG-shader",
- "ICEBERG-win32",
+ "VICEberg-core",
+ "VICEberg-formats",
+ "VICEberg-linux",
+ "VICEberg-loader",
+ "VICEberg-pe",
+ "VICEberg-probe",
+ "VICEberg-shader",
+ "VICEberg-win32",
  "blake3",
  "image",
  "libc",
@@ -291,12 +291,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "ICEBERG-win32"
+name = "VICEberg-win32"
 version = "0.3.0"
 dependencies = [
- "ICEBERG-core",
- "ICEBERG-linux",
- "ICEBERG-probe",
+ "VICEberg-core",
+ "VICEberg-linux",
+ "VICEberg-probe",
  "ab_glyph",
  "image",
  "libc",
@@ -1055,7 +1055,7 @@ dependencies = [
 name = "cheat-menu"
 version = "0.1.0"
 dependencies = [
- "ICEBERG-mod",
+ "VICEberg-mod",
  "tempfile",
 ]
 
@@ -3528,7 +3528,7 @@ dependencies = [
 name = "kerosene"
 version = "0.3.0"
 dependencies = [
- "ICEBERG-mod",
+ "VICEberg-mod",
  "cc",
  "object",
  "serde_json",
@@ -5196,7 +5196,7 @@ checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
 name = "radio-volume"
 version = "0.1.0"
 dependencies = [
- "ICEBERG-mod",
+ "VICEberg-mod",
 ]
 
 [[package]]
@@ -5438,10 +5438,10 @@ dependencies = [
 name = "rico"
 version = "0.3.0"
 dependencies = [
- "ICEBERG-core",
- "ICEBERG-linux",
- "ICEBERG-probe",
- "ICEBERG-win32",
+ "VICEberg-core",
+ "VICEberg-linux",
+ "VICEberg-probe",
+ "VICEberg-win32",
  "serde",
  "thiserror 2.0.21",
  "tracing",
@@ -7099,7 +7099,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 name = "villain-wear"
 version = "0.2.1"
 dependencies = [
- "ICEBERG-mod",
+ "VICEberg-mod",
  "cac-body-pure",
  "cac-core",
  "cac-input-pure",
@@ -7113,7 +7113,7 @@ dependencies = [
 name = "vise-bridge"
 version = "0.3.0"
 dependencies = [
- "ICEBERG-mod",
+ "VICEberg-mod",
  "serde_json",
 ]
 
@@ -7237,7 +7237,7 @@ dependencies = [
 name = "wasted-extender"
 version = "1.10.0"
 dependencies = [
- "ICEBERG-mod",
+ "VICEberg-mod",
 ]
 
 [[package]]

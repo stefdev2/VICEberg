@@ -1,5 +1,5 @@
 
-use ICEBERG_probe::Mutex;
+use VICEberg_probe::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 #[derive(Clone, Copy)]

@@ -1,9 +1,9 @@
-# The ICEBERG-mod tool: C++ projects that build into native mods for the mod host
-# (ICEBERG_mod_entry, ABI v1). It embeds the C header of crates/ICEBERG-mod, the C++ helpers in include/
-# and the templates in templates/. Run it with `cargo run --release -p ICEBERG-mod-sdk -- ...`.
+# The VICEberg-mod tool: C++ projects that build into native mods for the mod host
+# (VICEberg_mod_entry, ABI v1). It embeds the C header of crates/VICEberg-mod, the C++ helpers in include/
+# and the templates in templates/. Run it with `cargo run --release -p VICEberg-mod-sdk -- ...`.
 [package]
-name = "ICEBERG-mod-sdk"
-description = "Build C++ mods for ICEBERG's native mod host"
+name = "VICEberg-mod-sdk"
+description = "Build C++ mods for VICEberg's native mod host"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -11,7 +11,7 @@ license.workspace = true
 publish.workspace = true
 
 [[bin]]
-name = "ICEBERG-mod"
+name = "VICEberg-mod"
 path = "src/main.rs"
 
 [dependencies]
@@ -21,7 +21,7 @@ object = { workspace = true, features = ["elf"] }
 
 [dev-dependencies]
 libloading = "0.8.9"
-ICEBERG-mod.workspace = true
+VICEberg-mod.workspace = true
 tempfile.workspace = true
 
 [lints]

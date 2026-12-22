@@ -1,7 +1,7 @@
-//! Text for ICEBERG's HUD font, and locale-aware upper case.
+//! Text for VICEberg's HUD font, and locale-aware upper case.
 use std::borrow::Cow;
 
-/// ICEBERG's HUD font has ASCII and ° µ · × – only; it draws any other character as '?'.
+/// VICEberg's HUD font has ASCII and ° µ · × – only; it draws any other character as '?'.
 /// Keep Latin-script translations readable: drop diacritics, spell out ligatures, and
 /// draw arrows, bullets, quotes and dashes with characters the font has. Scripts the font
 /// cannot show at all (Cyrillic, CJK) pass through unchanged.

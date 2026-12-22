@@ -296,7 +296,7 @@ bool hasDataFiles(const Addon& a) {
     const std::wstring dir = addonDirW(a);
     for (const wchar_t* f : kFiles)
         if (util::fileExists(dir + f)) return true;
-#ifdef ICEBERG_NATIVE
+#ifdef VICEberg_NATIVE
     const DWORD at = GetFileAttributesW((dir + L"themes").c_str());
     return at != INVALID_FILE_ATTRIBUTES && (at & FILE_ATTRIBUTE_DIRECTORY);
 #else
@@ -1331,7 +1331,7 @@ void shutdown() {
     }
 }
 
-#ifdef ICEBERG_NATIVE
+#ifdef VICEberg_NATIVE
 void found(HMODULE m, const std::wstring& path) {
     auto init = reinterpret_cast<KeroseneAddonInitFn>(GetProcAddress(m, "kerosene_addon_init"));
     if (!init) return;

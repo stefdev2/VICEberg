@@ -31,9 +31,9 @@ use std::ffi::c_void;
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use ICEBERG_mod::gate::Gate;
-use ICEBERG_mod::hooks::{Memory, Regs};
-use ICEBERG_mod::{Host, LogLevel, NativeMod, declare_mod, native_hook};
+use VICEberg_mod::gate::Gate;
+use VICEberg_mod::hooks::{Memory, Regs};
+use VICEberg_mod::{Host, LogLevel, NativeMod, declare_mod, native_hook};
 
 /// `HUD::_CREATE_EMPTY_LOCALIZED_TEXT`'s handler, and its first instructions:
 /// `push rsi; push rdi; push rbx; sub rsp, 0x30`.

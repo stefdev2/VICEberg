@@ -2,14 +2,14 @@
 set -euo pipefail
 
 # Source: the latest release of stefdev2/VICEberg on GitHub.
-# install.sh downloads that release's source, builds it, and installs ICEBERG.
+# install.sh downloads that release's source, builds it, and installs VICEberg.
 GITHUB_REPO="stefdev2/VICEberg"
 GITHUB_API="https://api.github.com/repos/$GITHUB_REPO/releases/latest"
 GITHUB_GIT="https://github.com/$GITHUB_REPO.git"
 
-box=ICEBERG
+box=VICEberg
 box_image=docker.io/library/archlinux:latest
-box_mark=/etc/ICEBERG-installer-box
+box_mark=/etc/VICEberg-installer-box
 box_packages=(base-devel git python rustup glslang ninja cmake unzip 7zip vulkan-headers vulkan-icd-loader
   libxcb libx11 libxshmence libxrandr wayland libpipewire libxcursor libxi libxss libxkbcommon-x11 fontconfig
   alsa-lib libpulse)
@@ -27,7 +27,7 @@ step() {
 
 progress() {
   if [[ $mode == --update && $report == --progress ]]; then
-    printf '::ICEBERG::%s\n' "$*"
+    printf '::VICEberg::%s\n' "$*"
   fi
 }
 
@@ -47,7 +47,7 @@ box_needed() {
 
 enter_box() {
   command -v distrobox >/dev/null ||
-    stop "Install Distrobox first: on this system ICEBERG builds in a box of its own."
+    stop "Install Distrobox first: on this system VICEberg builds in a box of its own."
   local script reply reported code=0
   if [[ -f ${BASH_SOURCE[0]:-} ]]; then
     script=$(<"${BASH_SOURCE[0]}")
@@ -61,7 +61,7 @@ enter_box() {
     distrobox create --yes --name "$box" --image "$box_image" --init-hooks "touch $box_mark" >&2 ||
       stop "Could not create the $box Distrobox."
   fi
-  reply=$(mktemp "$HOME/.ICEBERG-install.XXXXXXXX")
+  reply=$(mktemp "$HOME/.VICEberg-install.XXXXXXXX")
   trap 'rm -f -- "$reply"' EXIT
   distrobox enter -n "$box" -- bash -c '
     reply=$1; shift
@@ -144,7 +144,7 @@ require_build_tools() {
     done
     stop "Install a C compiler first."
   fi
-  if [[ -f $src/crates/ICEBERG-gpu/build.rs ]] && ! command -v glslangValidator >/dev/null; then
+  if [[ -f $src/crates/VICEberg-gpu/build.rs ]] && ! command -v glslangValidator >/dev/null; then
     local id
     for id in $(. /etc/os-release && echo "${ID:-} ${ID_LIKE:-}"); do
       case $id in
@@ -181,7 +181,7 @@ install_older() {
   if [[ -f $src/mods/kerosene/Cargo.toml ]] && build_kerosene; then
     kerosene=(--kerosene "$src/mods/kerosene")
   fi
-  "$data/target/release/ICEBERG" install ${kerosene[@]+"${kerosene[@]}"} || stop "Installation failed." 40
+  "$data/target/release/VICEberg" install ${kerosene[@]+"${kerosene[@]}"} || stop "Installation failed." 40
 }
 
 build_kerosene() {
@@ -201,14 +201,14 @@ build_release() {
   require_build_tools
   progress build
   [[ $clean == false ]] || clean_builds
-  step "Building ICEBERG"
-  (cd "$src" && CARGO_TARGET_DIR=$data/target cargo build --release --locked -p ICEBERG) || stop "Build failed." 40
-  "$data/target/release/ICEBERG" --version >/dev/null || stop "The new build does not start." 40
+  step "Building VICEberg"
+  (cd "$src" && CARGO_TARGET_DIR=$data/target cargo build --release --locked -p VICEberg) || stop "Build failed." 40
+  "$data/target/release/VICEberg" --version >/dev/null || stop "The new build does not start." 40
   progress install
   # Cheat Menu, Villain Wear and Kerosene build here only when switched on; the launcher builds
   # the others when a player switches them on.
-  if [[ $("$data/target/release/ICEBERG" install --help 2>/dev/null) == *--source* ]]; then
-    "$data/target/release/ICEBERG" install --source "$src" || stop "Installation failed." 40
+  if [[ $("$data/target/release/VICEberg" install --help 2>/dev/null) == *--source* ]]; then
+    "$data/target/release/VICEberg" install --source "$src" || stop "Installation failed." 40
   else
     install_older
   fi
@@ -240,41 +240,41 @@ current() {
 shortcut() {
   local exe="$1" home entry title_entry launch_cmd
   home=$(desktop_home)
-  entry="$home/applications/ICEBERG.desktop"
-  title_entry="$home/applications/ICEBERG-title.desktop"
+  entry="$home/applications/VICEberg.desktop"
+  title_entry="$home/applications/VICEberg-title.desktop"
   mkdir -p "$(dirname "$entry")"
   launch_cmd=$(quoted "$exe")
   # Let desktops resolve the running title without adding a second menu item.
-  printf '[Desktop Entry]\nType=Application\nName=ICEBERG Title\nExec=%s run\nIcon=ICEBERG-title\nNoDisplay=true\nStartupWMClass=ICEBERG-title\nTerminal=false\n' \
+  printf '[Desktop Entry]\nType=Application\nName=VICEberg Title\nExec=%s run\nIcon=VICEberg-title\nNoDisplay=true\nStartupWMClass=VICEberg-title\nTerminal=false\n' \
     "$launch_cmd" > "$title_entry"
-  printf '[Desktop Entry]\nType=Application\nName=ICEBERG Launcher\nComment=Set up and run the title\nExec=%s gui\nIcon=ICEBERG\nCategories=Game;\nStartupWMClass=ICEBERG\nTerminal=false\n' \
+  printf '[Desktop Entry]\nType=Application\nName=VICEberg Launcher\nComment=Set up and run the title\nExec=%s gui\nIcon=VICEberg\nCategories=Game;\nStartupWMClass=VICEberg\nTerminal=false\n' \
     "$launch_cmd" > "$entry"
 }
 
 has_shortcut() {
-  [[ -f "$(desktop_home)/applications/ICEBERG.desktop" ]]
+  [[ -f "$(desktop_home)/applications/VICEberg.desktop" ]]
 }
 
 add_shortcut() {
-  shortcut "$(current)/ICEBERG"
+  shortcut "$(current)/VICEberg"
 }
 
 remove_shortcut() {
   local home
   home=$(desktop_home)
-  rm -f -- "$home/applications/ICEBERG.desktop" "$home/applications/ICEBERG-title.desktop"
+  rm -f -- "$home/applications/VICEberg.desktop" "$home/applications/VICEberg-title.desktop"
 }
 
 installed() {
-  [[ -x "$(current)/ICEBERG" ]]
+  [[ -x "$(current)/VICEberg" ]]
 }
 
 main() {
-  [[ $(uname -sm) == 'Linux x86_64' ]] || stop "ICEBERG runs on x86-64 Linux, and this is $(uname -sm)"
+  [[ $(uname -sm) == 'Linux x86_64' ]] || stop "VICEberg runs on x86-64 Linux, and this is $(uname -sm)"
   [[ $(id -u) != 0 ]] || stop "Run this as your own user, not as root."
   local data=${XDG_DATA_HOME:-}
   [[ $data == /* ]] || data=$HOME/.local/share
-  data=$data/ICEBERG
+  data=$data/VICEberg
   local src=$data/src mode=install report= clean=false release=
   local args=("$@")
   case ${1:-} in
@@ -311,10 +311,10 @@ main() {
   [[ $mode == install ]] || return 0
   exec 9>&-
   if [[ -n ${WAYLAND_DISPLAY:-}${DISPLAY:-} ]]; then
-    setsid -f "$(current)/ICEBERG" gui </dev/null >/dev/null 2>&1
-    step "ICEBERG is open, and it is in your application menu from now on"
+    setsid -f "$(current)/VICEberg" gui </dev/null >/dev/null 2>&1
+    step "VICEberg is open, and it is in your application menu from now on"
   else
-    step "ICEBERG is in your application menu"
+    step "VICEberg is in your application menu"
   fi
 }
 

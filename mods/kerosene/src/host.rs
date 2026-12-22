@@ -6,7 +6,7 @@ use crate::{
     mouse::Mouse,
     pad::{self, XPad},
 };
-use ICEBERG_mod::{
+use VICEberg_mod::{
     ABI_VERSION, Host, HostApi, LogLevel, ModCallbacks,
     input::{BLOCK_MOUSE, Pad},
     overlay::Overlay,
@@ -52,7 +52,7 @@ struct Shared {
     data_dir_cstr: CString,
     data_dir_path: PathBuf,
 }
-// SAFETY: ICEBERG pins `HostApi` until after `ModCallbacks::shutdown` returns and its services
+// SAFETY: VICEberg pins `HostApi` until after `ModCallbacks::shutdown` returns and its services
 // are safe to reference from any thread; `Port` holds function pointers and a static handle.
 unsafe impl Send for Shared {}
 unsafe impl Sync for Shared {}
@@ -104,8 +104,8 @@ pub fn log(line: &str) {
     }
 }
 
-/// Runs code ICEBERG guards itself (natives, Win64 calls) with this thread's `PV_TRY` guard
-/// set aside, so ICEBERG recovers its faults instead of the plugin jumping over its frames.
+/// Runs code VICEberg guards itself (natives, Win64 calls) with this thread's `PV_TRY` guard
+/// set aside, so VICEberg recovers its faults instead of the plugin jumping over its frames.
 pub fn unguarded<R>(f: impl FnOnce() -> R) -> R {
     struct Restore(Option<(&'static Port, *mut c_void)>);
     impl Drop for Restore {
@@ -123,7 +123,7 @@ pub fn unguarded<R>(f: impl FnOnce() -> R) -> R {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Refusal {
-    /// Not ICEBERG's native Linux mod ABI v1.
+    /// Not VICEberg's native Linux mod ABI v1.
     Abi,
     /// Another build of the title than the plugin's addresses are for.
     Build,
@@ -466,7 +466,7 @@ unsafe fn attach(
         Err(Refusal::Abi) => {
             h.log(
                 LogLevel::Error,
-                "this plugin needs ICEBERG's native mod ABI v1 (ICEBERG_mod_entry)",
+                "this plugin needs VICEberg's native mod ABI v1 (VICEberg_mod_entry)",
             );
             return false;
         }
@@ -526,10 +526,10 @@ unsafe fn attach(
     true
 }
 
-/// Called from the plugin's `ICEBERG_mod_entry`.
+/// Called from the plugin's `VICEberg_mod_entry`.
 ///
 /// # Safety
-/// ICEBERG's arguments to `ICEBERG_mod_entry`, and a port whose functions stay valid.
+/// VICEberg's arguments to `VICEberg_mod_entry`, and a port whose functions stay valid.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn vhshim_attach(
     host_ptr: *const HostApi,

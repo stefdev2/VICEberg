@@ -1,4 +1,4 @@
-//! Minimal `d3d12` mode enum shim for ICEBERG (actual compositing runs on Vulkan via `ICEBERG-gpu`).
+//! Minimal `d3d12` mode enum shim for VICEberg (actual compositing runs on Vulkan via `VICEberg-gpu`).
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Mode {
